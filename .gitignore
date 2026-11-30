@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# App-local session data and Wi-Fi configuration
+/apps/*/data/
+/apps/*/quiz_results.csv
+/apps/*/kidwind_quiz_results.csv
+**/arduino_secrets.h
+.venv-*/
