@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="student-app" class="student-grid">
+  <section class="card status-card">
+    <div class="connection-line"><span>{{ ui_text.common.connection_status }}:</span> <strong id="connection-status">Connecting</strong></div>
+    <div id="student-summary"></div>
+  </section>
+  <section class="card main-play-card" id="main-panel"></section>
+  <section class="card leaderboard-card">
+    <h2>{{ ui_text.common.top_three }}</h2>
+    <div id="top-three"></div>
+    <div class="own-rank" id="own-rank"></div>
+  </section>
+</div>
+<script>window.PLAYER_ID = {{ player_id|tojson }};</script>
+<script src="/static/student.js"></script>
+{% endblock %}

@@ -1,0 +1,262 @@
+[
+{
+"id": "easy_001",
+"difficulty": "easy",
+"question": "Which part of a circuit is like a tiny traffic cop for electricity?",
+"choices": [
+{"id": "a", "text": "Banana peel"},
+{"id": "b", "text": "Switch"},
+{"id": "c", "text": "Pillow"},
+{"id": "d", "text": "Glitter cannon"}
+],
+"correct_choice_id": "b",
+"explanation": "A switch opens or closes a circuit, controlling whether electricity can flow."
+},
+{
+"id": "easy_002",
+"difficulty": "easy",
+"question": "What is 25% of 80?",
+"choices": [
+{"id": "a", "text": "10"},
+{"id": "b", "text": "15"},
+{"id": "c", "text": "20"},
+{"id": "d", "text": "40"}
+],
+"correct_choice_id": "c",
+"explanation": "25% means one fourth, and one fourth of 80 is 20."
+},
+{
+"id": "easy_003",
+"difficulty": "easy",
+"question": "In Minecraft, which tool is needed to mine obsidian and actually collect it?",
+"choices": [
+{"id": "a", "text": "Wooden shovel"},
+{"id": "b", "text": "Stone axe"},
+{"id": "c", "text": "Golden hoe"},
+{"id": "d", "text": "Diamond pickaxe"}
+],
+"correct_choice_id": "d",
+"explanation": "Obsidian needs a diamond or netherite pickaxe to drop as an item."
+},
+{
+"id": "easy_004",
+"difficulty": "easy",
+"question": "Which country is famous for having pyramids at Giza?",
+"choices": [
+{"id": "a", "text": "Egypt"},
+{"id": "b", "text": "Iceland"},
+{"id": "c", "text": "Canada"},
+{"id": "d", "text": "New Zealand"}
+],
+"correct_choice_id": "a",
+"explanation": "The Great Pyramids of Giza are in Egypt."
+},
+{
+"id": "easy_005",
+"difficulty": "easy",
+"question": "Which Minecraft food is made from wheat, sugar, milk, and eggs?",
+"choices": [
+{"id": "a", "text": "Bread"},
+{"id": "b", "text": "Pumpkin pie"},
+{"id": "c", "text": "Cake"},
+{"id": "d", "text": "Suspicious stew"}
+],
+"correct_choice_id": "c",
+"explanation": "Cake uses those ingredients, making it Minecraft's block-shaped snack boss."
+},
+{
+"id": "medium_001",
+"difficulty": "medium",
+"question": "A flashlight stops working. The bulb is good, but the battery is missing. What circuit part is missing?",
+"choices": [
+{"id": "a", "text": "Energy source"},
+{"id": "b", "text": "Insulator"},
+{"id": "c", "text": "Load"},
+{"id": "d", "text": "Groundhog"}
+],
+"correct_choice_id": "a",
+"explanation": "The battery provides energy, so without it the circuit cannot power the bulb."
+},
+{
+"id": "medium_002",
+"difficulty": "medium",
+"question": "A pizza has 12 slices. You eat 3. What fraction is left?",
+"choices": [
+{"id": "a", "text": "1/4"},
+{"id": "b", "text": "1/3"},
+{"id": "c", "text": "2/3"},
+{"id": "d", "text": "3/4"}
+],
+"correct_choice_id": "d",
+"explanation": "There are 9 slices left, and 9/12 simplifies to 3/4."
+},
+{
+"id": "medium_003",
+"difficulty": "medium",
+"question": "In Minecraft, which weapon normally deals more attack damage?",
+"choices": [
+{"id": "a", "text": "Wooden sword"},
+{"id": "b", "text": "Iron sword"},
+{"id": "c", "text": "Feather"},
+{"id": "d", "text": "Cookie"}
+],
+"correct_choice_id": "b",
+"explanation": "An iron sword deals more damage than a wooden sword, feather, or cookie."
+},
+{
+"id": "medium_004",
+"difficulty": "medium",
+"question": "Which country has the most time zones when overseas territories are included?",
+"choices": [
+{"id": "a", "text": "Russia"},
+{"id": "b", "text": "China"},
+{"id": "c", "text": "France"},
+{"id": "d", "text": "Brazil"}
+],
+"correct_choice_id": "c",
+"explanation": "France has many overseas territories, giving it more time zones than expected."
+},
+{
+"id": "medium_005",
+"difficulty": "medium",
+"question": "Which material is usually a good conductor of electricity?",
+"choices": [
+{"id": "a", "text": "Copper"},
+{"id": "b", "text": "Rubber"},
+{"id": "c", "text": "Glass"},
+{"id": "d", "text": "Dry wood"}
+],
+"correct_choice_id": "a",
+"explanation": "Copper lets electricity flow easily, which is why it is used in wires."
+},
+{
+"id": "hard_001",
+"difficulty": "hard",
+"question": "A class has 24 students. Three eighths brought lunch. How many brought lunch?",
+"choices": [
+{"id": "a", "text": "6"},
+{"id": "b", "text": "8"},
+{"id": "c", "text": "12"},
+{"id": "d", "text": "9"}
+],
+"correct_choice_id": "d",
+"explanation": "One eighth of 24 is 3, so three eighths is 9."
+},
+{
+"id": "hard_002",
+"difficulty": "hard",
+"question": "Why does a fuse melt when too much current flows?",
+"choices": [
+{"id": "a", "text": "It gets bored"},
+{"id": "b", "text": "It overheats"},
+{"id": "c", "text": "It turns magnetic"},
+{"id": "d", "text": "It stores voltage"}
+],
+"correct_choice_id": "b",
+"explanation": "Too much current creates heat, causing the fuse to melt and break the circuit."
+},
+{
+"id": "hard_003",
+"difficulty": "hard",
+"question": "In Minecraft, what causes a creeper to drop a music disc?",
+"choices": [
+{"id": "a", "text": "Falling into lava"},
+{"id": "b", "text": "Eating cake nearby"},
+{"id": "c", "text": "Killed by skeleton arrow"},
+{"id": "d", "text": "Exploding underwater"}
+],
+"correct_choice_id": "c",
+"explanation": "A creeper drops a music disc when killed by a skeleton or stray."
+},
+{
+"id": "hard_004",
+"difficulty": "hard",
+"question": "Which desert is often called the driest non-polar desert on Earth?",
+"choices": [
+{"id": "a", "text": "Atacama Desert"},
+{"id": "b", "text": "Sahara Desert"},
+{"id": "c", "text": "Gobi Desert"},
+{"id": "d", "text": "Kalahari Desert"}
+],
+"correct_choice_id": "a",
+"explanation": "The Atacama Desert in South America is famous for being extremely dry."
+},
+{
+"id": "hard_005",
+"difficulty": "hard",
+"question": "A shirt costs $40. It is 15% off. What is the sale price?",
+"choices": [
+{"id": "a", "text": "$25"},
+{"id": "b", "text": "$34"},
+{"id": "c", "text": "$36"},
+{"id": "d", "text": "$38"}
+],
+"correct_choice_id": "b",
+"explanation": "15% of $40 is $6, so the sale price is $34."
+},
+{
+"id": "hard_006",
+"difficulty": "hard",
+"question": "What happens to total resistance when more resistors are added in parallel?",
+"choices": [
+{"id": "a", "text": "It always doubles"},
+{"id": "b", "text": "It becomes infinite"},
+{"id": "c", "text": "It disappears"},
+{"id": "d", "text": "It decreases"}
+],
+"correct_choice_id": "d",
+"explanation": "Parallel paths give current more routes, lowering the total resistance."
+},
+{
+"id": "hard_007",
+"difficulty": "hard",
+"question": "In Minecraft, which armor material is strongest for basic protection?",
+"choices": [
+{"id": "a", "text": "Leather"},
+{"id": "b", "text": "Gold"},
+{"id": "c", "text": "Netherite"},
+{"id": "d", "text": "Chainmail"}
+],
+"correct_choice_id": "c",
+"explanation": "Netherite armor gives the strongest overall protection among these options."
+},
+{
+"id": "hard_008",
+"difficulty": "hard",
+"question": "Which country has a national animal called the markhor, a wild goat with spiral horns?",
+"choices": [
+{"id": "a", "text": "Pakistan"},
+{"id": "b", "text": "Norway"},
+{"id": "c", "text": "Peru"},
+{"id": "d", "text": "Japan"}
+],
+"correct_choice_id": "a",
+"explanation": "Pakistan's national animal is the markhor, which looks like a goat with fancy antennae."
+},
+{
+"id": "hard_009",
+"difficulty": "hard",
+"question": "A number is multiplied by 6 to get 54. What is the number?",
+"choices": [
+{"id": "a", "text": "6"},
+{"id": "b", "text": "7"},
+{"id": "c", "text": "8"},
+{"id": "d", "text": "9"}
+],
+"correct_choice_id": "d",
+"explanation": "54 divided by 6 equals 9."
+},
+{
+"id": "hard_010",
+"difficulty": "hard",
+"question": "Why are electrical wires often covered in plastic?",
+"choices": [
+{"id": "a", "text": "To make them spicy"},
+{"id": "b", "text": "To insulate them"},
+{"id": "c", "text": "To store sunlight"},
+{"id": "d", "text": "To attract magnets"}
+],
+"correct_choice_id": "b",
+"explanation": "Plastic is an insulator, so it helps keep electricity from escaping the wire."
+}
+]

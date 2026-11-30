@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card narrow-card">
+  <h2>{{ ui_text.host.pin_heading }}</h2>
+  {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+  <form method="post" action="/host-login" class="stack-form">
+    <label for="pin">{{ ui_text.host.pin_label }}</label>
+    <input id="pin" name="pin" type="password" inputmode="numeric" required autofocus>
+    <button type="submit">{{ ui_text.host.login_button }}</button>
+  </form>
+</section>
+{% endblock %}

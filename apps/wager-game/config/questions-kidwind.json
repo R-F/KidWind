@@ -1,0 +1,262 @@
+[
+  {
+    "id": "easy_001",
+    "difficulty": "easy",
+    "question": "Which statement best describes the difference between power and energy?",
+    "choices": [
+      {"id": "a", "text": "Power is the rate of energy transfer; energy is the total amount transferred."},
+      {"id": "b", "text": "Power and energy are the same measurement with different names."},
+      {"id": "c", "text": "Energy is measured only in volts; power is measured only in amps."},
+      {"id": "d", "text": "Power is stored in batteries; energy only exists while spinning."}
+    ],
+    "correct_choice_id": "a",
+    "explanation": "Power is how fast energy is transferred or converted. One watt equals one joule per second. Energy is the total amount transferred over time."
+  },
+  {
+    "id": "easy_002",
+    "difficulty": "easy",
+    "question": "A wind turbine is connected to a 30 ohm load and produces 6 volts. About how much electrical power is delivered to the load?",
+    "choices": [
+      {"id": "a", "text": "0.2 watts"},
+      {"id": "b", "text": "1.2 watts"},
+      {"id": "c", "text": "5.0 watts"},
+      {"id": "d", "text": "180 watts"}
+    ],
+    "correct_choice_id": "b",
+    "explanation": "For a resistor, power can be calculated as P = V²/R. With 6 volts and 30 ohms, P = 36/30 = 1.2 watts."
+  },
+  {
+    "id": "easy_003",
+    "difficulty": "easy",
+    "question": "In a small wind turbine, what is the most direct energy conversion path?",
+    "choices": [
+      {"id": "a", "text": "Electricity to heat to light to wind"},
+      {"id": "b", "text": "Wind kinetic energy to blade rotation to electrical energy"},
+      {"id": "c", "text": "Chemical energy to nuclear energy to electricity"},
+      {"id": "d", "text": "Sound energy to magnetic energy to heat"}
+    ],
+    "correct_choice_id": "b",
+    "explanation": "The moving air has kinetic energy. The blades convert part of that wind energy into rotation, and the generator converts rotation into electrical energy."
+  },
+  {
+    "id": "easy_004",
+    "difficulty": "easy",
+    "question": "Why should a KidWind team test more than one blade pitch angle?",
+    "choices": [
+      {"id": "a", "text": "Pitch changes how the blade meets the wind and can affect torque and speed."},
+      {"id": "b", "text": "Pitch only changes the color of the blade in the tunnel."},
+      {"id": "c", "text": "Pitch matters only for solar panels, not wind turbines."},
+      {"id": "d", "text": "Pitch makes the generator switch from DC to AC automatically."}
+    ],
+    "correct_choice_id": "a",
+    "explanation": "Blade pitch changes the angle of attack. A useful pitch can balance starting torque and rotational speed; too much or too little pitch can reduce output."
+  },
+  {
+    "id": "easy_005",
+    "difficulty": "easy",
+    "question": "On a horizontal-axis turbine, what is the purpose of yaw control?",
+    "choices": [
+      {"id": "a", "text": "It changes the resistor value during the test."},
+      {"id": "b", "text": "It stores electricity for later use."},
+      {"id": "c", "text": "It helps point the rotor toward the wind."},
+      {"id": "d", "text": "It turns DC electricity into AC electricity."}
+    ],
+    "correct_choice_id": "c",
+    "explanation": "Yaw is rotation around the tower's vertical axis. For a horizontal-axis turbine, yaw control helps keep the rotor facing the incoming wind."
+  },
+  {
+    "id": "medium_001",
+    "difficulty": "medium",
+    "question": "A turbine has a blade diameter of 0.90 meters. What is the approximate swept area?",
+    "choices": [
+      {"id": "a", "text": "0.28 square meters"},
+      {"id": "b", "text": "0.64 square meters"},
+      {"id": "c", "text": "1.27 square meters"},
+      {"id": "d", "text": "2.54 square meters"}
+    ],
+    "correct_choice_id": "b",
+    "explanation": "Swept area is A = πr². A 0.90 m diameter has a 0.45 m radius, so A ≈ 3.14 × 0.45² ≈ 0.64 m²."
+  },
+  {
+    "id": "medium_002",
+    "difficulty": "medium",
+    "question": "If wind speed doubles and all other variables stay the same, what happens to the available power in the wind?",
+    "choices": [
+      {"id": "a", "text": "It doubles."},
+      {"id": "b", "text": "It becomes four times larger."},
+      {"id": "c", "text": "It becomes eight times larger."},
+      {"id": "d", "text": "It stays the same."}
+    ],
+    "correct_choice_id": "c",
+    "explanation": "Wind power is proportional to the cube of wind speed. Doubling speed gives 2³ = 8 times as much available wind power."
+  },
+  {
+    "id": "medium_003",
+    "difficulty": "medium",
+    "question": "A 4:1 speed-increasing gear train is added between the rotor and generator. What tradeoff should the team expect?",
+    "choices": [
+      {"id": "a", "text": "Generator RPM increases, but available torque at the generator decreases."},
+      {"id": "b", "text": "Generator RPM decreases, and torque also decreases."},
+      {"id": "c", "text": "The gears remove all friction from the drivetrain."},
+      {"id": "d", "text": "The turbine no longer needs wind to spin."}
+    ],
+    "correct_choice_id": "a",
+    "explanation": "Gears can trade torque for speed. A speed-increasing gearbox raises generator RPM but reduces torque and also adds friction losses."
+  },
+  {
+    "id": "medium_004",
+    "difficulty": "medium",
+    "question": "Why might a turbine perform differently in a box-fan test than in a competition wind tunnel?",
+    "choices": [
+      {"id": "a", "text": "A tunnel can create a more directed flow, while a box fan may be more turbulent and uneven."},
+      {"id": "b", "text": "A box fan always produces more wind power than any tunnel."},
+      {"id": "c", "text": "Wind tunnels measure only blade color and not electrical output."},
+      {"id": "d", "text": "Box fans change the generator from DC to AC."}
+    ],
+    "correct_choice_id": "a",
+    "explanation": "Airflow quality matters. Fan tests can have uneven, swirling, or turbulent flow, while a competition tunnel is designed to produce a more consistent wind stream."
+  },
+  {
+    "id": "medium_005",
+    "difficulty": "medium",
+    "question": "What does the Betz limit tell us about wind turbines?",
+    "choices": [
+      {"id": "a", "text": "A turbine can convert all wind energy into electricity if it has enough blades."},
+      {"id": "b", "text": "No turbine can capture 100% of the kinetic energy in the wind."},
+      {"id": "c", "text": "The best turbine must have exactly two blades."},
+      {"id": "d", "text": "Wind speed has no effect on turbine power."}
+    ],
+    "correct_choice_id": "b",
+    "explanation": "The Betz limit says an ideal turbine cannot capture all the wind's kinetic energy. Some air must keep moving through and behind the rotor."
+  },
+  {
+    "id": "hard_001",
+    "difficulty": "hard",
+    "question": "Use P = 1/2 × rho × A × v³. If rho = 1.2 kg/m³, swept area = 0.50 m², and wind speed = 4.0 m/s, what is the available wind power?",
+    "choices": [
+      {"id": "a", "text": "9.6 watts"},
+      {"id": "b", "text": "12.0 watts"},
+      {"id": "c", "text": "19.2 watts"},
+      {"id": "d", "text": "38.4 watts"}
+    ],
+    "correct_choice_id": "c",
+    "explanation": "v³ = 4³ = 64. P = 0.5 × 1.2 × 0.50 × 64 = 19.2 watts of available wind power before turbine losses."
+  },
+  {
+    "id": "hard_002",
+    "difficulty": "hard",
+    "question": "A turbine averages 3.0 volts across a 30 ohm load for 30 seconds. About how much energy is produced?",
+    "choices": [
+      {"id": "a", "text": "3 joules"},
+      {"id": "b", "text": "9 joules"},
+      {"id": "c", "text": "30 joules"},
+      {"id": "d", "text": "90 joules"}
+    ],
+    "correct_choice_id": "b",
+    "explanation": "Power is V²/R = 3²/30 = 0.3 W. Energy is power × time, so 0.3 W × 30 s = 9 J."
+  },
+  {
+    "id": "hard_003",
+    "difficulty": "hard",
+    "question": "A rotor spins at 800 RPM. The team wants the generator near 6,400 RPM. What speed-increasing gear ratio would most directly target that speed?",
+    "choices": [
+      {"id": "a", "text": "2:1"},
+      {"id": "b", "text": "4:1"},
+      {"id": "c", "text": "8:1"},
+      {"id": "d", "text": "16:1"}
+    ],
+    "correct_choice_id": "c",
+    "explanation": "6,400 RPM divided by 800 RPM equals 8. An 8:1 speed-increasing ratio would target 6,400 RPM before losses and slip."
+  },
+  {
+    "id": "hard_004",
+    "difficulty": "hard",
+    "question": "A team increases blade pitch and sees strong starting torque but a lower final RPM. What is the best technical explanation?",
+    "choices": [
+      {"id": "a", "text": "A steeper pitch can push harder at startup but may add drag or stall at higher speed."},
+      {"id": "b", "text": "A steeper pitch always reduces torque and always increases RPM."},
+      {"id": "c", "text": "Pitch controls only the electrical resistance, not the aerodynamics."},
+      {"id": "d", "text": "Lower RPM proves the generator wires are reversed."}
+    ],
+    "correct_choice_id": "a",
+    "explanation": "Blade pitch changes the angle of attack. Too much pitch can increase drag or cause aerodynamic stall, limiting RPM even if startup torque improves."
+  },
+  {
+    "id": "hard_005",
+    "difficulty": "hard",
+    "question": "A six-blade rotor starts easily but scores lower than a three-blade rotor at the same wind speed. Which explanation is most likely?",
+    "choices": [
+      {"id": "a", "text": "More blades can improve starting torque but also add drag and reduce tip speed."},
+      {"id": "b", "text": "Six blades cannot spin in wind unless the generator is AC."},
+      {"id": "c", "text": "Three blades violate the basic rules of wind turbine design."},
+      {"id": "d", "text": "More blades always produce more energy in every test."}
+    ],
+    "correct_choice_id": "a",
+    "explanation": "More blades often increase solidity and starting torque, but they also increase drag. The best blade count depends on the generator load and drivetrain design."
+  },
+  {
+    "id": "hard_006",
+    "difficulty": "hard",
+    "question": "A middle-school team uses multiple KidWind generators on one turbine. Under the KidWind rules, what division issue should they expect?",
+    "choices": [
+      {"id": "a", "text": "They may be placed in the Open Division rather than the KidWind Generator Division."},
+      {"id": "b", "text": "They must be moved to the Elementary Division."},
+      {"id": "c", "text": "They are automatically excused from tunnel testing."},
+      {"id": "d", "text": "They must remove all blades before judging."}
+    ],
+    "correct_choice_id": "a",
+    "explanation": "The rulebook notes that using multiple KidWind generators can move a team into the Open Division, even if each generator is a KidWind generator."
+  },
+  {
+    "id": "hard_007",
+    "difficulty": "hard",
+    "question": "During testing, a turbine briefly spikes above 30 volts. Why is this a serious problem in a KidWind-style scoring setup?",
+    "choices": [
+      {"id": "a", "text": "The data system may not record properly and the turbine may be disqualified or need regulation."},
+      {"id": "b", "text": "Any voltage above 30 volts automatically means the turbine is less efficient."},
+      {"id": "c", "text": "Voltage spikes only matter if the blades are made of cardboard."},
+      {"id": "d", "text": "Thirty volts is the minimum voltage required to receive a score."}
+    ],
+    "correct_choice_id": "a",
+    "explanation": "KidWind data collection has voltage and current limits. Exceeding them can prevent accurate scoring and can create a disqualification risk."
+  },
+  {
+    "id": "hard_008",
+    "difficulty": "hard",
+    "question": "Why are MPPT devices or variable resistors usually not allowed during a KidWind tunnel run?",
+    "choices": [
+      {"id": "a", "text": "They can change the electrical load during the test, making comparisons less fair."},
+      {"id": "b", "text": "They make the wind speed double instantly."},
+      {"id": "c", "text": "They are required for every KidWind Generator team."},
+      {"id": "d", "text": "They make DC power impossible to measure."}
+    ],
+    "correct_choice_id": "a",
+    "explanation": "A changing load can tune the electrical system during the run. KidWind-style rules require static loads for fair comparison between teams."
+  },
+  {
+    "id": "hard_009",
+    "difficulty": "hard",
+    "question": "A turbine makes AC power from a homebuilt generator. What must the team do before connecting to a DC data-logging setup?",
+    "choices": [
+      {"id": "a", "text": "Rectify the AC output to DC and label the positive and negative leads."},
+      {"id": "b", "text": "Remove the load so the generator can spin freely."},
+      {"id": "c", "text": "Use a shroud so the data logger can detect wind speed."},
+      {"id": "d", "text": "Reverse the blade pitch until the voltage becomes zero."}
+    ],
+    "correct_choice_id": "a",
+    "explanation": "A DC data-logging setup needs DC input with clear polarity. AC generator output should be rectified before measurement."
+  },
+  {
+    "id": "hard_010",
+    "difficulty": "hard",
+    "question": "A team adds a gearbox and sees generator RPM increase, but joules decrease. Which cause is most technically plausible?",
+    "choices": [
+      {"id": "a", "text": "The drivetrain may be losing too much energy to friction, misalignment, or excessive load."},
+      {"id": "b", "text": "Higher RPM always guarantees higher energy output."},
+      {"id": "c", "text": "Joules decrease whenever voltage is measured across a resistor."},
+      {"id": "d", "text": "The swept area becomes zero when gears are added."}
+    ],
+    "correct_choice_id": "a",
+    "explanation": "A gearbox can raise RPM, but friction, alignment problems, and poor torque matching can reduce net electrical energy. Higher RPM alone is not the whole goal."
+  }
+]

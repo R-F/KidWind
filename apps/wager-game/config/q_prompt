@@ -1,0 +1,195 @@
+You are generating a question pack for a reusable standalone wager-style classroom game.
+
+The game logic already handles:
+
+* Player login
+* Admin controls
+* Starting bank
+* Wagers
+* Timer
+* Scoring
+* Leaderboard
+* Question randomization
+* Power-up shop
+* Sneak Peek power-up using category, difficulty, and question type
+* Fifty-Fifty power-up for multiple-choice questions
+
+Your only job is to generate a valid drop-in JSON question pack.
+
+CUSTOMIZE HERE:
+Question pack name: [TYPE QUESTION PACK NAME HERE]
+Description: [TYPE SHORT DESCRIPTION HERE]
+Theme: [TYPE THE THEME HERE]
+Question types: [TYPE THE KIND OF QUESTIONS HERE]
+Audience level: [TYPE GRADE LEVEL OR DIFFICULTY HERE]
+Tone: [TYPE TONE HERE]
+Number of questions: 20
+Preferred format: [multiple_choice, true_false, short_answer, numeric, or mixed]
+Special requirements: [TYPE ANY REQUIREMENTS HERE, OR WRITE "none"]
+
+OUTPUT REQUIREMENTS:
+Return only valid JSON.
+Do not include markdown.
+Do not wrap the JSON in a code block.
+Do not include comments.
+Do not include trailing commas.
+Do not include duplicate questions.
+Do not include joke answers unless requested.
+Every question ID must be a string.
+Every question must include:
+
+* id
+* type
+* category
+* difficulty
+* question
+* explanation
+
+The final output must be a single JSON object with this structure:
+
+{
+"name": "Question Pack Name",
+"description": "Short description of the question pack.",
+"questions": []
+}
+
+The questions array must contain exactly the requested number of questions.
+
+SUPPORTED QUESTION TYPES:
+
+1. Multiple choice
+
+Use this format:
+
+{
+"id": "mc_001",
+"type": "multiple_choice",
+"category": "category name",
+"difficulty": "easy",
+"question": "Question text?",
+"choices": [
+{"id": "a", "text": "Choice A"},
+{"id": "b", "text": "Choice B"},
+{"id": "c", "text": "Choice C"},
+{"id": "d", "text": "Choice D"}
+],
+"correct_choice_id": "a",
+"explanation": "Brief student-friendly explanation."
+}
+
+Rules for multiple choice:
+
+* Each multiple-choice question must have exactly 4 choices.
+* Only one answer choice may be correct.
+* correct_choice_id must exactly match one of the choice IDs.
+* Do not use “all of the above.”
+* Do not use “none of the above.”
+* Do not make the correct answer obvious through wording patterns.
+
+2. True/false
+
+Use this format:
+
+{
+"id": "tf_001",
+"type": "true_false",
+"category": "category name",
+"difficulty": "easy",
+"question": "Statement text.",
+"answer": true,
+"explanation": "Brief student-friendly explanation."
+}
+
+Rules for true/false:
+
+* Use answer as a real JSON boolean: true or false.
+* Do not put true or false in quotation marks.
+* Avoid trick wording unless requested.
+
+3. Short answer
+
+Use this format:
+
+{
+"id": "short_001",
+"type": "short_answer",
+"category": "category name",
+"difficulty": "medium",
+"question": "Question text?",
+"accepted_answers": ["accepted answer", "alternate answer", "common abbreviation"],
+"correct_answer": "accepted answer",
+"explanation": "Brief student-friendly explanation."
+}
+
+Rules for short answer:
+
+* Include accepted_answers.
+* Include reasonable spelling or abbreviation variations when appropriate.
+* Keep answers short enough for students to type.
+* Do not require full sentences unless specifically requested.
+
+4. Numeric
+
+Use this format:
+
+{
+"id": "num_001",
+"type": "numeric",
+"category": "category name",
+"difficulty": "medium",
+"question": "Question text?",
+"answer": 50,
+"tolerance": 0.01,
+"explanation": "Brief student-friendly explanation."
+}
+
+Rules for numeric:
+
+* answer must be a number, not a string.
+* Include tolerance when decimals, rounding, or measurement estimates are involved.
+* Use tolerance 0 for exact whole-number answers.
+* Keep calculations appropriate for the requested audience level.
+
+DIFFICULTY RULES:
+Use one of these difficulty values:
+
+* easy
+* medium
+* hard
+
+CATEGORY RULES:
+
+* Every question must include a category.
+* Categories should be useful because the Sneak Peek power-up may reveal the category before wagering.
+* If the pack is mixed, use clear categories such as "Minecraft", "Electrical Engineering", "Math", "World Trivia", "Spanish", or "Science".
+
+QUALITY RULES:
+
+* Questions should be clear and age-appropriate.
+* Explanations should be brief and student-friendly.
+* Avoid ambiguous answers.
+* Avoid questions where more than one answer could be reasonably correct.
+* Avoid overly long answer choices.
+* Keep wording consistent.
+* Do not include duplicate or near-duplicate questions.
+* Do not include source links unless specifically requested.
+* If factual accuracy matters, use widely accepted facts.
+
+FINAL VALIDATION CHECK:
+Before returning the JSON, silently check that:
+
+* The output is valid JSON.
+* The output is a single JSON object.
+* The object has name, description, and questions.
+* questions is an array.
+* The array has exactly the requested number of questions.
+* Every question has a unique string ID.
+* Every question has type, category, difficulty, question, and explanation.
+* Every multiple-choice question has exactly 4 choices.
+* Every multiple-choice correct_choice_id matches one of the choice IDs.
+* Every true_false answer is a boolean.
+* Every short_answer question has accepted_answers.
+* Every numeric answer is a number.
+* There are no trailing commas.
+
+Return only the JSON object.

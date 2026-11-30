@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card qr-page-card">
+  <h2>Participant QR Code</h2>
+  <p class="small-note">Scan this from a participant device connected to the same Wi-Fi network.</p>
+  <div class="qr-large-wrap">
+    <img class="qr-large" src="{{ qr_image_url }}" alt="QR code for {{ target_url }}">
+  </div>
+  <a class="lan-url participant-url" href="{{ target_url }}" target="_blank">{{ target_url }}</a>
+  <p class="secondary-link"><a href="/host">Back to admin screen</a></p>
+</section>
+{% endblock %}

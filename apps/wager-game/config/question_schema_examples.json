@@ -1,0 +1,40 @@
+[
+  {
+    "id": "mc_001",
+    "type": "multiple_choice",
+    "difficulty": "easy",
+    "category": "general trivia",
+    "question": "Which planet is known as the Red Planet?",
+    "choices": [
+      {"id": "a", "text": "Venus"},
+      {"id": "b", "text": "Mars"},
+      {"id": "c", "text": "Jupiter"},
+      {"id": "d", "text": "Mercury"}
+    ],
+    "correct_choice_id": "b",
+    "explanation": "Mars is called the Red Planet because of its iron-rich surface."
+  },
+  {
+    "id": "tf_001",
+    "type": "true_false",
+    "question": "The Pacific Ocean is larger than the Atlantic Ocean.",
+    "answer": true,
+    "explanation": "The Pacific is the largest ocean on Earth."
+  },
+  {
+    "id": "short_001",
+    "type": "short_answer",
+    "question": "What gas do plants absorb for photosynthesis?",
+    "accepted_answers": ["carbon dioxide", "CO2", "co2"],
+    "correct_answer": "carbon dioxide",
+    "explanation": "Plants absorb carbon dioxide and release oxygen."
+  },
+  {
+    "id": "num_001",
+    "type": "numeric",
+    "question": "What is 12.5 × 4?",
+    "answer": 50,
+    "tolerance": 0.01,
+    "explanation": "12.5 × 4 = 50."
+  }
+]

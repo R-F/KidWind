@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="host-app" class="host-grid">
+  <section class="card host-status-card">
+    <h2>{{ branding.host_title }}</h2>
+    <div id="host-status"></div>
+  </section>
+  <section class="card lan-card">
+    <h2>{{ ui_text.host.lan_address_heading }}</h2>
+    <div id="lan-urls"></div>
+  </section>
+  <section class="card question-pack-card">
+    <h2>Question Pack</h2>
+    <div id="question-pack-panel"></div>
+  </section>
+  <section class="card reconnect-card">
+    <h2>Reconnect Requests</h2>
+    <div id="reconnect-requests"></div>
+  </section>
+  <section class="card powerup-card">
+    <h2>Power-Up Shop</h2>
+    <div id="powerup-panel"></div>
+  </section>
+  <section class="card controls-card">
+    <h2>{{ ui_text.host.controls_heading }}</h2>
+    <div id="host-controls" class="button-row"></div>
+  </section>
+  <section class="card question-card">
+    <h2>Current Question</h2>
+    <div id="current-question"></div>
+  </section>
+  <section class="card full-board-card">
+    <h2>{{ ui_text.host.full_leaderboard }}</h2>
+    <div id="full-leaderboard"></div>
+  </section>
+</div>
+<script>window.INITIAL_HOST_STATE = {{ initial_state|tojson }};</script>
+<script src="/static/host.js"></script>
+{% endblock %}

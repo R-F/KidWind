@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card narrow-card" id="reconnect-card">
+  <h2>Reconnect Request</h2>
+  <p>You asked to reconnect as <strong>{{ name }}</strong>.</p>
+  <div id="reconnect-status" class="alert good">Waiting for host approval.</div>
+  <p class="small-note">Keep this page open. The game will reconnect automatically when the host approves your request.</p>
+  <div class="secondary-link"><a href="/">Use a different name</a></div>
+</section>
+<script>window.RECONNECT_TOKEN = {{ token|tojson }};</script>
+<script src="/static/reconnect.js"></script>
+{% endblock %}
