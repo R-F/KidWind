@@ -1281,9 +1281,9 @@ async def host_action(request: Request, payload: Dict[str, Any]):
             await save_and_broadcast("powerup_updated", {"key": key})
 
         elif action == "start_wager":
-            cancel_timer_task()
             if game_state.get("phase") not in ["lobby", "revealed", "finished"]:
                 raise HTTPException(status_code=400, detail="Cannot start wagering from the current phase")
+            cancel_timer_task()
             if game_state.get("round_number", 0) >= len(game_state.get("question_order", [])):
                 game_state["phase"] = "finished"
                 game_state["last_host_message"] = "All questions are complete."
@@ -1336,9 +1336,9 @@ async def host_action(request: Request, payload: Dict[str, Any]):
             await save_and_broadcast("question_scored", {"question_id": game_state.get("current_question_id")})
 
         elif action == "skip_question":
-            cancel_timer_task()
             if not game_state.get("current_question_id"):
                 raise HTTPException(status_code=400, detail="No current question to skip")
+            cancel_timer_task()
             for player in game_state["players"].values():
                 if player.get("status") == "active":
                     player["current_wager"] = None
@@ -1405,8 +1405,8 @@ async def host_action(request: Request, payload: Dict[str, Any]):
             await save_and_broadcast("reconnect_denied", {"player_id": item.get("player_id"), "name": item.get("name")})
 
         elif action == "select_question_pack":
-            cancel_timer_task()
             selected = reload_question_pack(str(payload.get("filename") or ""))
+            cancel_timer_task()
             game_state = new_game_state()
             game_state["last_host_message"] = f"Question pack loaded: {selected['name']}. Game reset."
             await save_and_broadcast("question_pack_selected", {"file": selected["file"], "name": selected["name"]})

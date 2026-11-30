@@ -76,6 +76,8 @@ class GameTest(unittest.TestCase):
                 response = client.post("/api/student/answer", json={"player_id": first_id, "answer": correct})
                 self.assertEqual(response.status_code, 200, response.text)
                 action("open_shop", expected=400)
+                action("start_wager", expected=400)
+                action("select_question_pack", expected=404, filename="missing.json")
                 locked = [until(socket, "locked") for socket in sockets]
                 self.assertIn("Answers are locked", locked[0]["last_host_message"])
                 response = client.post("/api/student/answer", json={"player_id": second_id, "answer": correct})

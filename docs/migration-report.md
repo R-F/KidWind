@@ -17,7 +17,7 @@ The ZIP contained no nested archives, source `AGENTS.md`, or existing test suite
 
 ## Repairs
 
-- **Wager Game** runs directly as `main.py` using the loaded FastAPI app. Launchers install declared dependencies before starting. A timer survives rejected shop-open requests and resumes or locks an unfinished round from the saved deadline after restart. A host PIN can be supplied through `KIDWIND_WAGER_PIN`.
+- **Wager Game** runs directly as `main.py` using the loaded FastAPI app. Launchers install declared dependencies before starting. A timer survives rejected shop, wager and missing-pack requests and resumes or locks an unfinished round from the saved deadline after restart. A host PIN can be supplied through `KIDWIND_WAGER_PIN`.
 - **Knowledge Quiz** stores attempts relative to its own app and supports `KIDWIND_QUIZ_PORT`. A process-local lock serializes each read/modify/write, and results are still written atomically. The quiz sends shuffled display letters and resolves them server-side. Previously opened quiz pages need a refresh. Saved attempts retain their existing schema. Routine request and startup logs omit the teacher PIN.
 - **Wind Blade Designer** now places the Bézier control point so the exported blade reaches the selected length. Odd curve resolutions round up to include the centerline apex. Tip height is adjusted when the root straight section consumes part of the requested tip region.
 - **Wireless Scope** uses a checked resistance parser and clips the last integration interval to the 30-second capture window. Wi-Fi setup uses a placeholder example header.
