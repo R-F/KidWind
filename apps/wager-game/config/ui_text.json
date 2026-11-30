@@ -1,0 +1,72 @@
+{
+  "common": {
+    "top_three": "Top 3 Leaderboard",
+    "your_rank": "Your Current Place",
+    "money": "Money",
+    "status": "Status",
+    "question": "Question",
+    "of": "of",
+    "waiting": "Waiting for the host...",
+    "correct": "Correct",
+    "incorrect": "Incorrect",
+    "timed_out": "No answer submitted",
+    "explanation": "Explanation",
+    "answer_revealed": "Answer Revealed",
+    "connection_status": "Connection"
+  },
+  "login": {
+    "student_heading": "Join the Game",
+    "student_name_label": "Player Name",
+    "student_name_placeholder": "Enter your name",
+    "join_button": "Join Game",
+    "host_link": "Host Login",
+    "duplicate_name_error": "That name is already being used. Choose a different name."
+  },
+  "student": {
+    "lobby_title": "You are in the lobby.",
+    "lobby_body": "Wait for the host to start the first wager round.",
+    "wager_title": "Place your wager before the question is shown.",
+    "wager_body": "Enter any whole-dollar amount up to your current balance.",
+    "wager_button": "Submit Wager",
+    "wager_submitted": "Wager submitted. Wait for the host to reveal the question.",
+    "answer_title": "Answer now. Faster correct answers earn a larger multiplier.",
+    "answer_submitted": "Answer submitted. Wait for the timer to end.",
+    "locked_title": "Answers are locked.",
+    "revealed_title": "Results are in.",
+    "finished_title": "Game complete.",
+    "bankrupt_title": "You are bankrupt.",
+    "bankrupt_body": "Answer this multiplication question correctly to receive restart funds.",
+    "rescue_button": "Submit Rescue Answer",
+    "rescued_title": "You are back in the game.",
+    "eliminated_title": "You have been eliminated.",
+    "eliminated_body": "Your rescue answer was incorrect, so you are out of active scoring.",
+    "removed_title": "You were removed by the host."
+  },
+  "host": {
+    "pin_heading": "Host Login",
+    "pin_label": "Host PIN",
+    "login_button": "Open Host Controls",
+    "lan_address_heading": "Student Connection Address",
+    "controls_heading": "Game Controls",
+    "start_wager": "Start Wager Round",
+    "open_question": "Open Question / Start Timer",
+    "reveal_score": "Reveal Answer & Score",
+    "skip_question": "Skip Current Question",
+    "reset_game": "Reset Entire Game",
+    "full_leaderboard": "Full Leaderboard",
+    "player_tools": "Player Tools",
+    "adjust_money": "Adjust Money",
+    "remove_player": "Remove",
+    "wager_status": "Wager Status",
+    "answered_status": "Answered Status"
+  },
+  "phase_labels": {
+    "lobby": "Lobby",
+    "wager": "Wagering",
+    "answering": "Question Open",
+    "locked": "Answers Locked",
+    "revealed": "Results Revealed",
+    "finished": "Finished",
+    "shop": "Power-Up Shop"
+  }
+}

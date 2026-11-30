@@ -1,0 +1,43 @@
+{
+  "shield": {
+    "name": "Shield",
+    "description": "If you are wrong, lose only half of your wager.",
+    "price": 50000,
+    "enabled": true,
+    "max_owned": 3,
+    "timing": "wager"
+  },
+  "double_down": {
+    "name": "Double Down",
+    "description": "If you are correct, double this question's winnings.",
+    "price": 400000,
+    "enabled": true,
+    "max_owned": 7,
+    "timing": "wager"
+  },
+  "fifty_fifty": {
+    "name": "Fifty-Fifty",
+    "description": "During a choice question, remove two incorrect choices.",
+    "price": 60000,
+    "enabled": true,
+    "max_owned": 1,
+    "timing": "answering"
+  },
+  "sneak_peek": {
+    "name": "Sneak Peek",
+    "description": "Before wagering, reveal the question category, difficulty, and type.",
+    "price": 20000,
+    "enabled": true,
+    "max_owned": 3,
+    "timing": "wager"
+  },
+  "steal": {
+    "name": "Steal",
+    "description": "If you are correct, steal a fixed amount from the top-ranked opponent.",
+    "price": 5000000,
+    "enabled": true,
+    "max_owned": 1,
+    "timing": "wager",
+    "effect_amount": 50000000
+  }
+}

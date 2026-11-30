@@ -1,0 +1,20 @@
+{
+  "host_pin": "2468",
+  "starting_money": 300.0,
+  "question_timer_seconds": 30,
+  "speed_multiplier_min": 1.0,
+  "speed_multiplier_max": 3.0,
+  "bankrupt_rescue_amount": 50.0,
+  "rescue_multiplication_min": 2,
+  "rescue_multiplication_max": 12,
+  "currency_symbol": "$",
+  "question_count": 20,
+  "shuffle_questions": true,
+  "shuffle_answers_per_student": true,
+  "wager_integer_only": true,
+  "allow_join_after_game_start": true,
+  "lock_answers_automatically": true,
+  "save_state_to_sqlite": true,
+  "database_path": "data/game_state.db",
+  "questions_file": "question_packs/didi.json"
+}

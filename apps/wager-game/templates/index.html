@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card narrow-card">
+  <h2>{{ ui_text.login.student_heading }}</h2>
+  {% if error == "duplicate" %}
+    <div class="alert error">{{ ui_text.login.duplicate_name_error }}</div>
+  {% elif error %}
+    <div class="alert error">{{ error }}</div>
+  {% endif %}
+  <form method="post" action="/join" class="stack-form">
+    <label for="name">{{ ui_text.login.student_name_label }}</label>
+    <input id="name" name="name" type="text" maxlength="40" placeholder="{{ ui_text.login.student_name_placeholder }}" required autofocus>
+    <button type="submit">{{ ui_text.login.join_button }}</button>
+  </form>
+  <div class="secondary-link"><a href="/host">{{ ui_text.login.host_link }}</a></div>
+</section>
+{% endblock %}

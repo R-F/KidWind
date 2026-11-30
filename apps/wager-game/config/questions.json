@@ -1,0 +1,502 @@
+[
+{
+"id": "easy_001",
+"difficulty": "easy",
+"question": "¿Qué fruta es famosa por tener mucha vitamina C?",
+"choices": [
+{
+"id": "a",
+"text": "Naranja"
+},
+{
+"id": "b",
+"text": "Papa"
+},
+{
+"id": "c",
+"text": "Arroz"
+},
+{
+"id": "d",
+"text": "Lechuga"
+}
+],
+"correct_choice_id": "a",
+"explanation": "La naranja es una fruta conocida por aportar vitamina C."
+},
+{
+"id": "easy_002",
+"difficulty": "easy",
+"question": "In Grey's Anatomy, who is nicknamed McDreamy?",
+"choices": [
+{
+"id": "a",
+"text": "Alex Karev"
+},
+{
+"id": "b",
+"text": "Derek Shepherd"
+},
+{
+"id": "c",
+"text": "Owen Hunt"
+},
+{
+"id": "d",
+"text": "Richard Webber"
+}
+],
+"correct_choice_id": "b",
+"explanation": "Derek Shepherd is the character famously known as McDreamy."
+},
+{
+"id": "easy_003",
+"difficulty": "easy",
+"question": "¿Cuántos outs necesita un equipo para terminar media entrada en béisbol?",
+"choices": [
+{
+"id": "a",
+"text": "1"
+},
+{
+"id": "b",
+"text": "2"
+},
+{
+"id": "c",
+"text": "3"
+},
+{
+"id": "d",
+"text": "4"
+}
+],
+"correct_choice_id": "c",
+"explanation": "En béisbol, un equipo necesita tres outs para terminar su turno defensivo."
+},
+{
+"id": "easy_004",
+"difficulty": "easy",
+"question": "¿Qué máquina simple se parece más a una rampa?",
+"choices": [
+{
+"id": "a",
+"text": "Polea"
+},
+{
+"id": "b",
+"text": "Plano inclinado"
+},
+{
+"id": "c",
+"text": "Engrane"
+},
+{
+"id": "d",
+"text": "Resorte"
+}
+],
+"correct_choice_id": "b",
+"explanation": "Una rampa es un plano inclinado porque ayuda a subir objetos gradualmente."
+},
+{
+"id": "easy_005",
+"difficulty": "easy",
+"question": "Which phrase best describes equity?",
+"choices": [
+{
+"id": "a",
+"text": "Same support for everyone"
+},
+{
+"id": "b",
+"text": "Ignoring different needs"
+},
+{
+"id": "c",
+"text": "Support based on need"
+},
+{
+"id": "d",
+"text": "Only rewarding winners"
+}
+],
+"correct_choice_id": "c",
+"explanation": "Equity means people receive support that matches their different needs."
+},
+{
+"id": "medium_001",
+"difficulty": "medium",
+"question": "¿Qué fruta se usa comúnmente para hacer guacamole?",
+"choices": [
+{
+"id": "a",
+"text": "Mango"
+},
+{
+"id": "b",
+"text": "Aguacate"
+},
+{
+"id": "c",
+"text": "Piña"
+},
+{
+"id": "d",
+"text": "Manzana"
+}
+],
+"correct_choice_id": "b",
+"explanation": "El guacamole se prepara principalmente con aguacate."
+},
+{
+"id": "medium_002",
+"difficulty": "medium",
+"question": "In baseball, what does RBI stand for?",
+"choices": [
+{
+"id": "a",
+"text": "Runner Base Index"
+},
+{
+"id": "b",
+"text": "Rapid Ball Impact"
+},
+{
+"id": "c",
+"text": "Run Batted In"
+},
+{
+"id": "d",
+"text": "Run Before Inning"
+}
+],
+"correct_choice_id": "c",
+"explanation": "An RBI gives a batter credit for helping a run score."
+},
+{
+"id": "medium_003",
+"difficulty": "medium",
+"question": "¿Cuál práctica es más informada por trauma durante un conflicto?",
+"choices": [
+{
+"id": "a",
+"text": "Gritar más fuerte"
+},
+{
+"id": "b",
+"text": "Dar opciones claras"
+},
+{
+"id": "c",
+"text": "Burlarse del silencio"
+},
+{
+"id": "d",
+"text": "Quitar descansos"
+}
+],
+"correct_choice_id": "b",
+"explanation": "Dar opciones claras puede ayudar a una persona a sentirse más segura."
+},
+{
+"id": "medium_004",
+"difficulty": "medium",
+"question": "Which engineering choice usually makes a structure less likely to tip?",
+"choices": [
+{
+"id": "a",
+"text": "A taller top"
+},
+{
+"id": "b",
+"text": "Weaker joints"
+},
+{
+"id": "c",
+"text": "A narrower base"
+},
+{
+"id": "d",
+"text": "A wider base"
+}
+],
+"correct_choice_id": "d",
+"explanation": "A wider base spreads weight and makes tipping harder."
+},
+{
+"id": "medium_005",
+"difficulty": "medium",
+"question": "¿Qué idea describe mejor el síndrome del hijo menor?",
+"choices": [
+{
+"id": "a",
+"text": "Una regla científica exacta"
+},
+{
+"id": "b",
+"text": "Un diagnóstico médico"
+},
+{
+"id": "c",
+"text": "Un estereotipo familiar"
+},
+{
+"id": "d",
+"text": "Una ley escolar"
+}
+],
+"correct_choice_id": "c",
+"explanation": "Es un estereotipo común sobre el orden de nacimiento, no una regla segura."
+},
+{
+"id": "hard_001",
+"difficulty": "hard",
+"question": "A beam bends too much under load. Which change most directly increases stiffness?",
+"choices": [
+{
+"id": "a",
+"text": "Paint it brighter"
+},
+{
+"id": "b",
+"text": "Use weaker joints"
+},
+{
+"id": "c",
+"text": "Add decoration"
+},
+{
+"id": "d",
+"text": "Increase beam depth"
+}
+],
+"correct_choice_id": "d",
+"explanation": "Increasing beam depth usually makes a beam better at resisting bending."
+},
+{
+"id": "hard_002",
+"difficulty": "hard",
+"question": "¿Qué pregunta revela mejor un problema de justicia social en un proyecto nuevo?",
+"choices": [
+{
+"id": "a",
+"text": "¿Quién gana y quién carga el riesgo?"
+},
+{
+"id": "b",
+"text": "¿El logo es más grande?"
+},
+{
+"id": "c",
+"text": "¿La fiesta será divertida?"
+},
+{
+"id": "d",
+"text": "¿Podemos saltar pruebas?"
+}
+],
+"correct_choice_id": "a",
+"explanation": "La justicia social examina beneficios, riesgos y quiénes son afectados."
+},
+{
+"id": "hard_003",
+"difficulty": "hard",
+"question": "In Grey's Anatomy, Grey Sloan Memorial is named partly after which character?",
+"choices": [
+{
+"id": "a",
+"text": "Preston Burke"
+},
+{
+"id": "b",
+"text": "Mark Sloan"
+},
+{
+"id": "c",
+"text": "George O'Malley"
+},
+{
+"id": "d",
+"text": "Erica Hahn"
+}
+],
+"correct_choice_id": "b",
+"explanation": "The hospital name honors Lexie Grey and Mark Sloan."
+},
+{
+"id": "hard_004",
+"difficulty": "hard",
+"question": "¿Cuál fruta tiene una cáscara dura y corona de hojas?",
+"choices": [
+{
+"id": "a",
+"text": "Uva"
+},
+{
+"id": "b",
+"text": "Durazno"
+},
+{
+"id": "c",
+"text": "Piña"
+},
+{
+"id": "d",
+"text": "Cereza"
+}
+],
+"correct_choice_id": "c",
+"explanation": "La piña tiene cáscara dura y una corona de hojas arriba."
+},
+{
+"id": "hard_005",
+"difficulty": "hard",
+"question": "A baseball team wins 81 games in a 162-game season. What is its winning percentage?",
+"choices": [
+{
+"id": "a",
+"text": ".250"
+},
+{
+"id": "b",
+"text": ".400"
+},
+{
+"id": "c",
+"text": ".500"
+},
+{
+"id": "d",
+"text": ".750"
+}
+],
+"correct_choice_id": "c",
+"explanation": "81 divided by 162 equals 0.500, or half the games."
+},
+{
+"id": "hard_006",
+"difficulty": "hard",
+"question": "¿Qué respuesta de trauma suele parecer complacencia para evitar conflicto?",
+"choices": [
+{
+"id": "a",
+"text": "Fawning"
+},
+{
+"id": "b",
+"text": "Teleportación"
+},
+{
+"id": "c",
+"text": "Improvisación"
+},
+{
+"id": "d",
+"text": "Decoración"
+}
+],
+"correct_choice_id": "a",
+"explanation": "Fawning describe intentar mantenerse seguro complaciendo a otras personas."
+},
+{
+"id": "hard_007",
+"difficulty": "hard",
+"question": "Which Grey's Anatomy character is Meredith Grey's close friend and fellow intern early in the series?",
+"choices": [
+{
+"id": "a",
+"text": "Addison Montgomery"
+},
+{
+"id": "b",
+"text": "Arizona Robbins"
+},
+{
+"id": "c",
+"text": "Cristina Yang"
+},
+{
+"id": "d",
+"text": "April Kepner"
+}
+],
+"correct_choice_id": "c",
+"explanation": "Cristina Yang starts as Meredith's fellow intern and close friend."
+},
+{
+"id": "hard_008",
+"difficulty": "hard",
+"question": "¿Qué interpretación es más responsable si el hijo menor siempre hace chistes?",
+"choices": [
+{
+"id": "a",
+"text": "El orden lo prueba"
+},
+{
+"id": "b",
+"text": "Puede depender del contexto"
+},
+{
+"id": "c",
+"text": "Nunca cambiará"
+},
+{
+"id": "d",
+"text": "Confirma trauma"
+}
+],
+"correct_choice_id": "b",
+"explanation": "El comportamiento puede venir del contexto, hábitos o personalidad."
+},
+{
+"id": "hard_009",
+"difficulty": "hard",
+"question": "A gear ratio changes from 8:1 to 32:1. How many times larger is the ratio?",
+"choices": [
+{
+"id": "a",
+"text": "2 times"
+},
+{
+"id": "b",
+"text": "3 times"
+},
+{
+"id": "c",
+"text": "4 times"
+},
+{
+"id": "d",
+"text": "8 times"
+}
+],
+"correct_choice_id": "c",
+"explanation": "32 divided by 8 equals 4, so the ratio is four times larger."
+},
+{
+"id": "hard_010",
+"difficulty": "hard",
+"question": "¿Cuál situación muestra mejor justicia ambiental?",
+"choices": [
+{
+"id": "a",
+"text": "Ignorar residentes cercanos"
+},
+{
+"id": "b",
+"text": "Contar solo ganancias"
+},
+{
+"id": "c",
+"text": "Cancelar toda ciencia"
+},
+{
+"id": "d",
+"text": "Estudiar quién recibe contaminación"
+}
+],
+"correct_choice_id": "d",
+"explanation": "La justicia ambiental pregunta quién recibe beneficios y quién carga daños."
+}
+]
