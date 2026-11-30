@@ -2,6 +2,7 @@ name: Validate apps
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:

@@ -26,7 +26,17 @@ class BladeDesignerTest(unittest.TestCase):
             self.app.vars[key].set(value)
 
     def test_default_geometry_preview_and_svg(self):
-        self.assertTrue(self.app.canvas.find_all())
+        def wait_for_polygon():
+            if any(self.app.canvas.type(item) == "polygon" for item in self.app.canvas.find_all()):
+                self.root.quit()
+            else:
+                self.root.after(10, wait_for_polygon)
+
+        self.root.after(10, wait_for_polygon)
+        deadline = self.root.after(2000, self.root.quit)
+        self.root.mainloop()
+        self.root.after_cancel(deadline)
+        self.assertIn("polygon", [self.app.canvas.type(item) for item in self.app.canvas.find_all()])
         self.set_inputs(blade_length_mm=300, tip_curve_height_mm=40, curve_segments=21)
         points, _ = self.app._build_blade_polygon_mm()
         self.assertIn((0.0, 300.0), points)

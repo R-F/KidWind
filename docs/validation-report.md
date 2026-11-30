@@ -12,7 +12,7 @@ All eight Python tests passed on Linux with Python 3.10.22 and 3.12.14 in separa
 | Joule Meter | `arduino-cli compile --fqbn arduino:renesas_uno:unor4wifi apps/kidwind-joule-meter/KidWind-Joule-Meter` | Passed with Arduino CLI 1.6.0 and board core 1.6.0. Program storage 73,760 bytes. |
 | Wireless Scope | `arduino-cli compile --fqbn arduino:renesas_uno:unor4wifi apps/wireless-scope/Wireless-Scope` after copying the example header | Passed with Arduino CLI 1.6.0 and board core 1.6.0. Program storage 85,728 bytes. |
 | Wireless Scope simulation | `g++ -std=c++11 -Wall -Wextra -Werror apps/wireless-scope/tests/measurement.cpp -o /tmp/kidwind-measurement` then `/tmp/kidwind-measurement` | Passed. Exercises the production parser with valid, empty, zero, negative, malformed, nonfinite and out-of-range resistance values. The synthetic constant-voltage capture crosses a microsecond counter wrap and samples late, then clips to 30 seconds and integrates to 36 J. |
-| Workflow | `actionlint` | Passed static validation. GitHub-hosted status is available on the pull request. |
+| Workflow | `actionlint` | Passed static validation. The initial hosted blade check read the canvas before its scheduled redraw. The test now waits for a rendered polygon. See the pull request for the rerun. |
 
 ### Browser checks
 
