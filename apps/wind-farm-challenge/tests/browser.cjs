@@ -18,7 +18,11 @@ const assert=require("node:assert/strict");
     const display=await page(1366,768);
     const click=(p,name)=>p.getByRole("button",{name,exact:true}).click();
     const heading=(p,name)=>p.getByRole("heading",{name,exact:true}).waitFor();
-    host.on("dialog",dialog=>dialog.accept());
+    let cancelNextDialog=false;
+    host.on("dialog",dialog=>{
+      if(cancelNextDialog){cancelNextDialog=false;return dialog.dismiss();}
+      return dialog.accept();
+    });
     await host.goto(url+"/host");
     await host.getByLabel("Password").fill(process.env.WIND_HOST_PASSWORD);
     await click(host,"Sign in");
@@ -114,6 +118,15 @@ const assert=require("node:assert/strict");
     await heading(display,"Final results");
     await click(host,"Archive winners and purge room");
     await heading(host,"Results archived");
+    await host.getByText("Hall of Fame",{exact:true}).click();
+    await click(host,"Load winning records");
+    await host.getByRole("button",{name:"Delete record",exact:true}).waitFor();
+    cancelNextDialog=true;
+    await click(host,"Clear Hall of Fame");
+    assert.equal(await host.getByRole("button",{name:"Delete record",exact:true}).count(),1);
+    await click(host,"Clear Hall of Fame");
+    await host.getByText("Deleted 1 Hall of Fame record.").waitFor();
+    assert.equal(await host.getByRole("button",{name:"Delete record",exact:true}).count(),0);
     assert.deepEqual(errors,[]);
     console.log("Chromium 1366×768 student: join, naming, tutorial, keyboard map, draft refresh, vote, event, projector map and round footer, hearing prompts and ordering, live dropdown stability, archive PASS");
   } finally {

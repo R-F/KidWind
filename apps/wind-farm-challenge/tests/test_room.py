@@ -165,6 +165,16 @@ class RoomTests(TestCase):
         self.assertEqual(self.get()["winners"],["1","2"])
         self.act("finalize")
         self.assertEqual(len(self.host.get("/api/hall").json()),2)
+        self.act("create", {"scenario": "desert"})
+        active_room = self.host.get("/api/state/host").json()
+        self.assertEqual(self.display.delete("/api/hall",headers=ORIGIN).status_code,401)
+        self.assertEqual(self.players[0].delete("/api/hall",headers=ORIGIN).status_code,401)
+        self.assertEqual(self.host.delete("/api/hall").status_code,403)
+        self.assertEqual(self.host.delete("/api/hall?map_id=desert",headers=ORIGIN).json(),{"deleted":2})
+        self.assertEqual(self.host.get("/api/hall").json(),[])
+        self.assertEqual(self.host.delete("/api/hall",headers=ORIGIN).json(),{"deleted":0})
+        self.assertEqual(self.host.get("/api/state/host").json()["revision"],active_room["revision"])
+        self.assertEqual(self.host.get("/api/state/host").json()["pin"],active_room["pin"])
 
     def test_revision_clears_votes_and_runoff_uses_reserve(self):
         teams=self.setup_round()
