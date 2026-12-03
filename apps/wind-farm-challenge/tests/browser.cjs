@@ -65,7 +65,14 @@ const assert=require("node:assert/strict");
     await display.goto(url+"/display");
     await heading(display,"Steel shortage");
     assert.equal(await display.getByText("Browser Fixture").count(),0);
-    await display.getByRole("img",{name:"Agricultural Valley site map"}).waitFor();
+    const projectorMap=display.getByRole("img",{name:"Agricultural Valley site map"});
+    await projectorMap.waitFor();
+    assert.equal(await projectorMap.locator("image").getAttribute("href"),"/static/maps/agriculture.webp");
+    assert.equal(await projectorMap.locator(".map-marker").count(),16);
+    assert.equal(await projectorMap.locator(".route").count(),0);
+    const landscape=await display.request.get(url+"/static/maps/agriculture.webp");
+    assert.equal(landscape.status(),200);
+    assert.equal(landscape.headers()["content-type"],"image/webp");
     assert.equal(await display.locator("#app > section").last().getByRole("heading").textContent(),"Round 1");
 
     await host.getByText("Browser Breeze · Resolved",{exact:true}).evaluate(summary=>{summary.parentElement.open=true;});
