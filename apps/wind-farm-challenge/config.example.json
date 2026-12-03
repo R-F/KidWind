@@ -1,0 +1,11 @@
+{
+  "launch_example": "python main.py --port 8001",
+  "room": {
+    "scenario": "agriculture",
+    "difficulty": "Beginner",
+    "budget": 3000000,
+    "team_count": 2,
+    "seconds": 300,
+    "settings": {}
+  }
+}

@@ -10,6 +10,9 @@
           "id": "s01",
           "name": "North Pasture",
           "terrain": "pasture",
+          "tags": [
+            "working-land"
+          ],
           "x": 65,
           "y": 47,
           "capacity": 5,
@@ -44,6 +47,9 @@
           "id": "s02",
           "name": "Hay Meadow",
           "terrain": "pasture",
+          "tags": [
+            "working-land"
+          ],
           "x": 200,
           "y": 56,
           "capacity": 4,
@@ -78,6 +84,7 @@
           "id": "s03",
           "name": "School Buffer",
           "terrain": "protected",
+          "tags": [],
           "x": 335,
           "y": 65,
           "capacity": 0,
@@ -97,6 +104,9 @@
           "id": "s04",
           "name": "Orchard Edge",
           "terrain": "orchard",
+          "tags": [
+            "working-land"
+          ],
           "x": 470,
           "y": 47,
           "capacity": 2,
@@ -131,6 +141,9 @@
           "id": "s05",
           "name": "East Fields",
           "terrain": "cropland",
+          "tags": [
+            "working-land"
+          ],
           "x": 88,
           "y": 138,
           "capacity": 5,
@@ -165,6 +178,9 @@
           "id": "s06",
           "name": "Farm Lane",
           "terrain": "cropland",
+          "tags": [
+            "working-land"
+          ],
           "x": 223,
           "y": 147,
           "capacity": 3,
@@ -199,6 +215,9 @@
           "id": "s07",
           "name": "Canal Crossing",
           "terrain": "wetland",
+          "tags": [
+            "wildlife"
+          ],
           "x": 358,
           "y": 129,
           "capacity": 2,
@@ -235,6 +254,7 @@
           "id": "s08",
           "name": "Grain Depot",
           "terrain": "industrial",
+          "tags": [],
           "x": 493,
           "y": 138,
           "capacity": 3,
@@ -269,6 +289,9 @@
           "id": "s09",
           "name": "West Fields",
           "terrain": "cropland",
+          "tags": [
+            "working-land"
+          ],
           "x": 65,
           "y": 229,
           "capacity": 6,
@@ -303,6 +326,9 @@
           "id": "s10",
           "name": "Calving Paddock",
           "terrain": "pasture",
+          "tags": [
+            "working-land"
+          ],
           "x": 200,
           "y": 211,
           "capacity": 2,
@@ -337,6 +363,7 @@
           "id": "s11",
           "name": "Marsh Preserve",
           "terrain": "protected",
+          "tags": [],
           "x": 335,
           "y": 220,
           "capacity": 0,
@@ -356,6 +383,9 @@
           "id": "s12",
           "name": "Bluff Farm",
           "terrain": "ridge",
+          "tags": [
+            "steep"
+          ],
           "x": 470,
           "y": 229,
           "capacity": 4,
@@ -390,6 +420,7 @@
           "id": "s13",
           "name": "Co-op Lot",
           "terrain": "industrial",
+          "tags": [],
           "x": 88,
           "y": 293,
           "capacity": 2,
@@ -424,6 +455,9 @@
           "id": "s14",
           "name": "South Bench",
           "terrain": "ridge",
+          "tags": [
+            "steep"
+          ],
           "x": 223,
           "y": 302,
           "capacity": 3,
@@ -458,6 +492,9 @@
           "id": "s15",
           "name": "Pump Station",
           "terrain": "cropland",
+          "tags": [
+            "working-land"
+          ],
           "x": 358,
           "y": 311,
           "capacity": 3,
@@ -492,6 +529,9 @@
           "id": "s16",
           "name": "Old Mill Hill",
           "terrain": "ridge",
+          "tags": [
+            "steep"
+          ],
           "x": 493,
           "y": 293,
           "capacity": 4,
@@ -542,6 +582,9 @@
           "id": "s01",
           "name": "Raven Summit",
           "terrain": "ridge",
+          "tags": [
+            "steep"
+          ],
           "x": 65,
           "y": 47,
           "capacity": 4,
@@ -576,6 +619,9 @@
           "id": "s02",
           "name": "Switchback",
           "terrain": "ridge",
+          "tags": [
+            "steep"
+          ],
           "x": 200,
           "y": 56,
           "capacity": 3,
@@ -610,6 +656,7 @@
           "id": "s03",
           "name": "Alpine Refuge",
           "terrain": "protected",
+          "tags": [],
           "x": 335,
           "y": 65,
           "capacity": 0,
@@ -629,6 +676,7 @@
           "id": "s04",
           "name": "Quarry",
           "terrain": "industrial",
+          "tags": [],
           "x": 470,
           "y": 47,
           "capacity": 4,
@@ -663,6 +711,9 @@
           "id": "s05",
           "name": "Pine Saddle",
           "terrain": "forest",
+          "tags": [
+            "wildlife"
+          ],
           "x": 88,
           "y": 138,
           "capacity": 5,
@@ -697,6 +748,9 @@
           "id": "s06",
           "name": "Granite Face",
           "terrain": "ridge",
+          "tags": [
+            "steep"
+          ],
           "x": 223,
           "y": 147,
           "capacity": 2,
@@ -731,6 +785,9 @@
           "id": "s07",
           "name": "Trail Junction",
           "terrain": "forest",
+          "tags": [
+            "wildlife"
+          ],
           "x": 358,
           "y": 129,
           "capacity": 2,
@@ -765,6 +822,7 @@
           "id": "s08",
           "name": "Valley Yard",
           "terrain": "industrial",
+          "tags": [],
           "x": 493,
           "y": 138,
           "capacity": 5,
@@ -799,6 +857,9 @@
           "id": "s09",
           "name": "Cedar Shoulder",
           "terrain": "forest",
+          "tags": [
+            "wildlife"
+          ],
           "x": 65,
           "y": 229,
           "capacity": 4,
@@ -833,6 +894,7 @@
           "id": "s10",
           "name": "Avalanche Run",
           "terrain": "protected",
+          "tags": [],
           "x": 200,
           "y": 211,
           "capacity": 0,
@@ -852,6 +914,9 @@
           "id": "s11",
           "name": "Fire Lookout",
           "terrain": "ridge",
+          "tags": [
+            "steep"
+          ],
           "x": 335,
           "y": 220,
           "capacity": 3,
@@ -886,6 +951,9 @@
           "id": "s12",
           "name": "South Pass",
           "terrain": "ridge",
+          "tags": [
+            "steep"
+          ],
           "x": 470,
           "y": 229,
           "capacity": 6,
@@ -920,6 +988,9 @@
           "id": "s13",
           "name": "Reservoir Verge",
           "terrain": "wetland",
+          "tags": [
+            "wildlife"
+          ],
           "x": 88,
           "y": 293,
           "capacity": 3,
@@ -956,6 +1027,9 @@
           "id": "s14",
           "name": "Pine Camp",
           "terrain": "forest",
+          "tags": [
+            "wildlife"
+          ],
           "x": 223,
           "y": 302,
           "capacity": 2,
@@ -990,6 +1064,9 @@
           "id": "s15",
           "name": "East Foothill",
           "terrain": "pasture",
+          "tags": [
+            "working-land"
+          ],
           "x": 358,
           "y": 311,
           "capacity": 4,
@@ -1024,6 +1101,9 @@
           "id": "s16",
           "name": "Timber Road",
           "terrain": "forest",
+          "tags": [
+            "wildlife"
+          ],
           "x": 493,
           "y": 293,
           "capacity": 4,
@@ -1074,6 +1154,9 @@
           "id": "s01",
           "name": "North Shoal",
           "terrain": "marine",
+          "tags": [
+            "wildlife"
+          ],
           "x": 65,
           "y": 47,
           "capacity": 5,
@@ -1110,6 +1193,7 @@
           "id": "s02",
           "name": "Harbor Works",
           "terrain": "industrial",
+          "tags": [],
           "x": 200,
           "y": 56,
           "capacity": 5,
@@ -1144,6 +1228,7 @@
           "id": "s03",
           "name": "Seal Sanctuary",
           "terrain": "protected",
+          "tags": [],
           "x": 335,
           "y": 65,
           "capacity": 0,
@@ -1163,6 +1248,9 @@
           "id": "s04",
           "name": "Salt Meadow",
           "terrain": "wetland",
+          "tags": [
+            "wildlife"
+          ],
           "x": 470,
           "y": 47,
           "capacity": 3,
@@ -1199,6 +1287,9 @@
           "id": "s05",
           "name": "East Bank",
           "terrain": "marine",
+          "tags": [
+            "wildlife"
+          ],
           "x": 88,
           "y": 138,
           "capacity": 6,
@@ -1235,6 +1326,9 @@
           "id": "s06",
           "name": "Fishing Reach",
           "terrain": "marine",
+          "tags": [
+            "wildlife"
+          ],
           "x": 223,
           "y": 147,
           "capacity": 4,
@@ -1271,6 +1365,7 @@
           "id": "s07",
           "name": "Port Storage",
           "terrain": "industrial",
+          "tags": [],
           "x": 358,
           "y": 129,
           "capacity": 3,
@@ -1305,6 +1400,7 @@
           "id": "s08",
           "name": "Dune Edge",
           "terrain": "coastal",
+          "tags": [],
           "x": 493,
           "y": 138,
           "capacity": 3,
@@ -1339,6 +1435,9 @@
           "id": "s09",
           "name": "Outer Shelf",
           "terrain": "marine",
+          "tags": [
+            "wildlife"
+          ],
           "x": 65,
           "y": 229,
           "capacity": 4,
@@ -1375,6 +1474,7 @@
           "id": "s10",
           "name": "Breakwater",
           "terrain": "coastal",
+          "tags": [],
           "x": 200,
           "y": 211,
           "capacity": 3,
@@ -1409,6 +1509,7 @@
           "id": "s11",
           "name": "Tern Colony",
           "terrain": "protected",
+          "tags": [],
           "x": 335,
           "y": 220,
           "capacity": 0,
@@ -1428,6 +1529,7 @@
           "id": "s12",
           "name": "South Point",
           "terrain": "coastal",
+          "tags": [],
           "x": 470,
           "y": 229,
           "capacity": 4,
@@ -1462,6 +1564,9 @@
           "id": "s13",
           "name": "Bay Flats",
           "terrain": "wetland",
+          "tags": [
+            "wildlife"
+          ],
           "x": 88,
           "y": 293,
           "capacity": 3,
@@ -1498,6 +1603,7 @@
           "id": "s14",
           "name": "Pilot Station",
           "terrain": "coastal",
+          "tags": [],
           "x": 223,
           "y": 302,
           "capacity": 2,
@@ -1532,6 +1638,9 @@
           "id": "s15",
           "name": "West Sound",
           "terrain": "marine",
+          "tags": [
+            "wildlife"
+          ],
           "x": 358,
           "y": 311,
           "capacity": 5,
@@ -1568,6 +1677,9 @@
           "id": "s16",
           "name": "Cliff Walk",
           "terrain": "ridge",
+          "tags": [
+            "steep"
+          ],
           "x": 493,
           "y": 293,
           "capacity": 3,
@@ -1618,6 +1730,7 @@
           "id": "s01",
           "name": "Dry Lake",
           "terrain": "basin",
+          "tags": [],
           "x": 65,
           "y": 47,
           "capacity": 7,
@@ -1652,6 +1765,7 @@
           "id": "s02",
           "name": "Solar Yard",
           "terrain": "industrial",
+          "tags": [],
           "x": 200,
           "y": 56,
           "capacity": 4,
@@ -1686,6 +1800,7 @@
           "id": "s03",
           "name": "Tortoise Reserve",
           "terrain": "protected",
+          "tags": [],
           "x": 335,
           "y": 65,
           "capacity": 0,
@@ -1705,6 +1820,9 @@
           "id": "s04",
           "name": "Mesa Rim",
           "terrain": "ridge",
+          "tags": [
+            "steep"
+          ],
           "x": 470,
           "y": 47,
           "capacity": 4,
@@ -1739,6 +1857,7 @@
           "id": "s05",
           "name": "Salt Pan",
           "terrain": "basin",
+          "tags": [],
           "x": 88,
           "y": 138,
           "capacity": 6,
@@ -1773,6 +1892,7 @@
           "id": "s06",
           "name": "Rail Spur",
           "terrain": "industrial",
+          "tags": [],
           "x": 223,
           "y": 147,
           "capacity": 4,
@@ -1807,6 +1927,7 @@
           "id": "s07",
           "name": "Flash Flood Wash",
           "terrain": "protected",
+          "tags": [],
           "x": 358,
           "y": 129,
           "capacity": 0,
@@ -1826,6 +1947,9 @@
           "id": "s08",
           "name": "Yucca Flats",
           "terrain": "scrub",
+          "tags": [
+            "wildlife"
+          ],
           "x": 493,
           "y": 138,
           "capacity": 5,
@@ -1860,6 +1984,7 @@
           "id": "s09",
           "name": "Basin Gate",
           "terrain": "basin",
+          "tags": [],
           "x": 65,
           "y": 229,
           "capacity": 4,
@@ -1894,6 +2019,9 @@
           "id": "s10",
           "name": "Dune Crest",
           "terrain": "scrub",
+          "tags": [
+            "wildlife"
+          ],
           "x": 200,
           "y": 211,
           "capacity": 3,
@@ -1928,6 +2056,9 @@
           "id": "s11",
           "name": "Far Mesa",
           "terrain": "ridge",
+          "tags": [
+            "steep"
+          ],
           "x": 335,
           "y": 220,
           "capacity": 5,
@@ -1962,6 +2093,9 @@
           "id": "s12",
           "name": "Ranger Track",
           "terrain": "scrub",
+          "tags": [
+            "wildlife"
+          ],
           "x": 470,
           "y": 229,
           "capacity": 3,
@@ -1996,6 +2130,7 @@
           "id": "s13",
           "name": "Gravel Bench",
           "terrain": "basin",
+          "tags": [],
           "x": 88,
           "y": 293,
           "capacity": 4,
@@ -2030,6 +2165,9 @@
           "id": "s14",
           "name": "Lost Canyon",
           "terrain": "ridge",
+          "tags": [
+            "steep"
+          ],
           "x": 223,
           "y": 302,
           "capacity": 3,
@@ -2064,6 +2202,7 @@
           "id": "s15",
           "name": "Water Depot",
           "terrain": "industrial",
+          "tags": [],
           "x": 358,
           "y": 311,
           "capacity": 3,
@@ -2098,6 +2237,9 @@
           "id": "s16",
           "name": "Lizard Corridor",
           "terrain": "scrub",
+          "tags": [
+            "wildlife"
+          ],
           "x": 493,
           "y": 293,
           "capacity": 4,

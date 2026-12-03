@@ -228,3 +228,10 @@ __marimo__/
 /apps/*/kidwind_quiz_results.csv
 **/arduino_secrets.h
 .venv-*/
+
+# Wind Farm Challenge local data and exports
+/apps/wind-farm-challenge/exports/
+/apps/wind-farm-challenge/*.sqlite*
+/apps/wind-farm-challenge/*.db*
+/apps/wind-farm-challenge/playwright-report/
+/apps/wind-farm-challenge/test-results/

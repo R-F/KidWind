@@ -129,7 +129,7 @@ def snapshot(room, role, pid, lan_url, connected):
             result.update(team=team_state(room,p["team"],pid), draft_score=score(room, team, p["draft"]))
     elif room["display"] == "hearings":
         result["hearings"] = [dict(team=t["name"], site=s["name"], concern=t["hearings"][s["id"]]["concern"],
-                                   options=[m["name"] for m in s["measures"])
+                                   options=[m["name"] for m in s["measures"]])
                               for t in room["teams"].values() for s in room["scenario"]["sites"]
                               if s["id"] in t["hearings"]]
     return result
@@ -316,7 +316,8 @@ def make_app(path, password, lan_url="http://localhost:8001"):
                     db.execute("INSERT INTO hall VALUES (?,?)",(entry["id"],json.dumps(entry)))
                 room = {k:room[k] for k in ("revision","phase","round","pin","remaining","deadline",
                                             "difficulty","settings","budget","display","winners","results")}
-                room.update(phase="complete", bulletin=None, challenge="", players={}, teams={}, receipts={})
+                room.update(phase="complete", bulletin=None, challenge="", players={}, teams={}, receipts={},
+                            results=[row for row in room["results"] if row["team"] in room["winners"]])
                 extra = {}
             room["revision"] += 1
             room["receipts"][receipt] = digest([name,data])

@@ -90,6 +90,9 @@ if __name__ == "__main__":
         for index, (label, terrain, capacity, install, km, energy, approval) in enumerate(rows):
             sites.append(dict(
                 id=f"s{index+1:02}", name=label, terrain=terrain,
+                tags=[tag for tag, terrains in {"wildlife": {"wetland","scrub","marine","forest"},
+                      "working-land": {"pasture","cropland","orchard"}, "steep": {"ridge"}}.items()
+                      if terrain in terrains],
                 x=65+(index%4)*135+(index//4%2)*23, y=47+(index//4)*82+(index%3)*9,
                 capacity=capacity, restriction=CONCERNS[terrain] if not capacity else "",
                 install=install*1000, distance=str(km), energy=energy,

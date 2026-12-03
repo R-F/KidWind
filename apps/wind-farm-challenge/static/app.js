@@ -12,7 +12,7 @@ const clone = value => JSON.parse(JSON.stringify(value));
 const node = (tag, value, ...children) => {
   const el = document.createElement(tag);
   if (value !== null) el.textContent = value;
-  el.append(...children.flat().filter(x => x !== null && x !== undefined));
+  el.append(...children.flat().filter(x => x !== null && x !== undefined && x !== false));
   return el;
 };
 function title(text, sub) {
@@ -28,7 +28,7 @@ function select(name, options) {
   el.name=name;
   return el;
 }
-function field(text,el) {return node("label",null,text,el);}
+function field(text,el) {el.setAttribute("aria-label",text);return node("label",null,text,el);}
 function button(text,fn,secondary=false) {
   const el=Object.assign(node("button",text),{type:"button",className:secondary?"secondary":""});
   el.addEventListener("click",()=>run(fn));
@@ -239,6 +239,11 @@ function studentView() {
           canVote&&p.score.selectable&&(!team.runoff||team.runoff.includes(p.id))&&
             button(team.own_vote===p.id?"Selected":"Vote",()=>act("vote",{choice:p.id}))) ])),
       canVote&&team.own_vote&&button("Withdraw my vote",()=>act("vote",{choice:null}),true)));
+    pieces.push(details("World conditions and event history",
+      node("p",state.difficulty+" · wake "+(state.settings.wake?"on":"off")+" · continuous approval "+(state.settings.approval?"on":"off")+
+        " · nonrefundable studies "+(state.settings.studies?"on":"off")),
+      ...state.events.map(e=>node("p",e.event.title+" · round "+e.round+
+        (e.reversed?" · reversed":e.expires?" · expires entering round "+e.expires:" · cumulative")))));
     pieces.push(details("Hearings and funding",
       ...Object.entries(team.hearings).map(([id,h])=>node("p",state.scenario.sites.find(s=>s.id===id).name+" · "+h.concern+" · "+h.decision)),
       ...team.awards.map(a=>node("p",dollars(a.amount)+" · "+a.reason))));
@@ -385,7 +390,11 @@ function hostView(){
 function displayView(){
   const result=[title(state.phase==="idle"?"Waiting for the host":phaseNames[state.phase],
     state.pin?"Join at "+state.url+" · PIN "+state.pin:null)];
-  if(state.readiness)result.push(section("Round "+state.round,node("p",state.readiness.ready+" of "+state.readiness.total+" teams ready")));
+  const objective={lobby:"Join with your nickname and wait for team assignment.",naming:"Suggest and vote on a company name.",
+    round:"Compare costs, wake and site impacts. Discuss and vote on a plan.",review:"Check your ballot. If your company has a runoff, discuss and vote again.",
+    checkpoint:"Review the latest conditions before the next round.",final:"Explain your design choices and trade-offs."}[state.phase];
+  if(state.readiness)result.push(section(state.round?"Round "+state.round:"Classroom status",
+    objective&&node("p",objective),node("p",state.readiness.ready+" of "+state.readiness.total+" teams ready")));
   if(state.display==="news")result.push(bulletin(state.bulletin));
   if(state.display==="challenge")result.push(section("Class challenge",node("p",state.challenge||"Wait for instructions from the host.")));
   if(state.display==="hearings")result.push(section("Community hearings",...(state.hearings||[]).map(h=>node("p",h.team+" · "+h.site+" · "+h.concern+" · "+h.options.join(", ")))));

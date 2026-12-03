@@ -40,6 +40,7 @@ def create(data, scenarios, events):
     difficulty = data.get("difficulty", "Beginner")
     require(scenario and difficulty in PRESETS, "Choose a map and difficulty")
     settings = dict(PRESETS[difficulty])
+    settings.update({key:value for key,value in scenario.get("overrides",{}).items() if value is not None})
     for key, value in data.get("settings", {}).items():
         require(key in settings, "Unknown mechanic")
         if key == "event_limit":
@@ -54,7 +55,7 @@ def create(data, scenarios, events):
                 team_count=integer(data.get("team_count", 2), 1, 12),
                 seconds=integer(data.get("seconds", 300), 0, 7200),
                 remaining=0, deadline=None, round=0, players={}, teams={}, events=[],
-                show_standings=False, show_designs=False, bulletin=None, challenge="",
+                show_standings=False, show_designs=False, bulletin=None, challenge="", conditions={},
                 display="overview", results=[], receipts={})
 
 
@@ -90,7 +91,7 @@ def totals(room, key, ballot, candidates):
 
 
 def assign(room):
-    ids = list(roster(room, None) | {pid for pid,p in room["players"].items() if p["active"]})
+    ids = [pid for pid,p in room["players"].items() if p["active"]]
     require(len(ids) >= room["team_count"], "Each team needs an active student")
     random.SystemRandom().shuffle(ids)
     room["teams"] = {
@@ -99,6 +100,8 @@ def assign(room):
                          studies={}, hearings={})
         for index in range(1, room["team_count"]+1)
     }
+    for player in room["players"].values():
+        player["team"] = None
     for index, pid in enumerate(ids):
         room["players"][pid]["team"] = str(index % room["team_count"] + 1)
 
@@ -137,7 +140,9 @@ def start_clock(room):
 
 
 def advance(room):
+    previous = world(room)
     room.update(phase="round", round=room["round"]+1, remaining=room["seconds"], show_standings=False)
+    update_conditions(room, previous, world(room))
     for team in room["teams"].values():
         team.update(proposals={}, votes={}, runoff=None)
     for p in room["players"].values():
@@ -151,7 +156,7 @@ def student(room, pid, action, data):
     require(p["active"] and team, "Wait for the host to activate your team membership")
     phase = room["phase"]
     if action == "name":
-        require(phase == "naming" and team["name_runoff"] is None, "Name submissions are closed")
+        require(phase == "naming" and not team.get("named") and team["name_runoff"] is None, "Name submissions are closed")
         name = label(data.get("name"), 38)
         if team["names"].get(pid) != name:
             team["names"][pid] = name
@@ -201,8 +206,8 @@ def student(room, pid, action, data):
 def name_result(room, key, choice=None, fallback=None):
     team = room["teams"][key]
     require(not team.get("named"), "Company already named")
-    candidates = team["name_runoff"] if team["name_runoff"] is not None else [
-        pid for pid in team["names"] if pid in roster(room, key)]
+    candidates = [pid for pid in (team["name_runoff"] if team["name_runoff"] is not None else team["names"])
+                  if pid in roster(room,key)]
     counts = totals(room, key, team["name_votes"], candidates)
     high = max(counts.values(), default=0)
     leaders = [pid for pid,count in counts.items() if count == high]
@@ -246,6 +251,7 @@ def resolve(room, key, choice=None, provisional=False):
         require(provisional or high == 0 and choice in eligible or high and choice in leaders,
                 "No automatic selection. Choose an eligible proposal or retain the prior plan.")
     if not provisional:
+        require(choice in eligible, "Choose an eligible proposal")
         set_official(room, team, team["proposals"][choice]["plan"])
     team["resolved"] = True
 
@@ -268,6 +274,7 @@ def apply_event(room, data, preview=False):
         for team in room["teams"].values():
             team["awards"].append(dict(id=item["id"], amount=event["value"], reason=event["title"]))
     after = world(room)
+    update_conditions(room, before, after)
     uncertain = [team["name"] for team in room["teams"].values() if not feasibility(room, team, after)]
     if preview:
         field = event["field"]
@@ -275,11 +282,20 @@ def apply_event(room, data, preview=False):
                    for a,b in zip(after["sites"], before["sites"]) if field in a and a[field]!=b[field]]
         if field in before:
             changes.append(dict(site="Global", before=before[field], after=after[field]))
+        if field == "funding":
+            changes.append(dict(site="Award per company", before=0, after=event["value"]))
         return dict(changes=changes, uncertain=uncertain)
     require(not uncertain or data.get("override") is True,
             "Feasibility uncertain for " + ", ".join(uncertain) + ". Explicit override required.")
     room["bulletin"] = event
     invalidate(room, previous)
+
+
+def update_conditions(room, before, after):
+    conditions = room.setdefault("conditions",{})
+    for old,new in zip(before["sites"],after["sites"]):
+        if any(old[key]!=new[key] for key in ("capacity","approval","threshold")):
+            conditions[new["id"]] = conditions.get(new["id"],0)+1
 
 
 def capture_scores(room):
@@ -398,7 +414,9 @@ def host(room, action, data):
         entry = next((e for e in room["events"] if e["id"]==data.get("instance")), None)
         require(entry and not entry.get("reversed") and entry["event"]["field"]!="funding", "Choose an unreversed modifier")
         previous = capture_scores(room)
+        prior_world = world(room)
         entry["reversed"] = True
+        update_conditions(room, prior_world, world(room))
         room["bulletin"] = dict(title=f'Reversal: {entry["event"]["title"]}', narrative="This modifier was withdrawn.")
         invalidate(room, previous)
     elif action == "fund":
@@ -444,6 +462,10 @@ def host(room, action, data):
                     show_designs=phase=="final" and data.get("designs") is True)
     elif action == "end":
         require(phase == "checkpoint", "Finish from a checkpoint")
+        for candidate in room["teams"].values():
+            result = score(room, candidate, candidate["official"] or {})
+            if result["valid"]:
+                candidate["studies"].update(result["new_studies"])
         winners = rank(room)
         room.update(phase="final", winners=winners, results=standings(room), display="results")
     elif action == "finalize":

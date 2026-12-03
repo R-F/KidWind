@@ -1,6 +1,6 @@
 """Deterministic content validation and scoring."""
 from copy import deepcopy
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from typing import Annotated
 import hashlib
@@ -30,6 +30,7 @@ class Site(Content):
     id: Identifier
     name: Label
     terrain: Identifier
+    tags: Annotated[list[Identifier], Field(max_length=12)] = Field(default_factory=list)
     x: Annotated[int, Field(ge=20, le=550)]
     y: Annotated[int, Field(ge=20, le=350)]
     capacity: Annotated[int, Field(strict=True, ge=0, le=20)]
@@ -55,6 +56,13 @@ class Site(Content):
         return self
 
 
+class Settings(Content):
+    approval: bool | None = None
+    studies: bool | None = None
+    wake: bool | None = None
+    event_limit: Annotated[int, Field(strict=True, ge=1, le=10)] | None = None
+
+
 class Scenario(Content):
     id: Identifier
     version: Annotated[int, Field(ge=1)]
@@ -66,6 +74,7 @@ class Scenario(Content):
     transmission: Money
     connection: Money
     budget: Money
+    overrides: Settings = Field(default_factory=Settings)
 
     @field_validator("sites")
     @classmethod
@@ -126,7 +135,7 @@ def world(room):
             continue
         targets = [scenario] if field in GLOBAL_FIELDS else [
             site for site in scenario["sites"]
-            if not site["restriction"] and event["terrain"] in (None, site["terrain"])
+            if not site["restriction"] and (event["terrain"] is None or event["terrain"] in [site["terrain"], *site.get("tags",[])])
         ]
         for target in targets:
             old, value = target[field], event["value"]
@@ -178,7 +187,9 @@ def score(room, team, plan, scenario=None):
         selection = plan[key]["measures"]
         selected = [m for m in site["measures"] if m["id"] in selection]
         hearing = team["hearings"].get(key)
-        fingerprint = digest([site, n, selection, hearing and hearing["concern"]])
+        relevant = {key:site[key] for key in ("id","capacity","approval","threshold","sensitivity","required")}
+        fingerprint = digest([relevant, n, selected, hearing and hearing["concern"],
+                              room.get("conditions",{}).get(key,0)])
         passed = bool(hearing and hearing.get("decision") == "approve" and hearing.get("fingerprint") == fingerprint)
         if site["restriction"] or n > site["capacity"]:
             errors.append(f'{site["name"]}: exceeds capacity or is restricted')
