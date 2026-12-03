@@ -59,14 +59,32 @@ class RoomTests(TestCase):
         self.act("open")
         return {key:[c for c in self.players if self.get(c,"student")["team"]["id"]==key] for key in ["1","2"]}
 
-    def publish(self,clients,count=2):
+    def publish(self,clients,count=2,site="s01"):
         client=clients[0]
-        plan={"s01":{"count":count,"measures":[]}}
+        plan={site:{"count":count,"measures":[]}}
         self.act("publish",{"plan":plan},client,"student")
         proposal=next(p for p in self.get(client,"student")["team"]["proposals"] if p["own"])
         for client in clients:
             self.act("vote",{"choice":proposal["id"]},client,"student")
         return proposal["id"]
+
+    def test_site_hearing_applies_globally_only_to_designs_using_it(self):
+        teams = self.setup_round()
+        first = self.publish(teams["1"], 3)
+        second = self.publish(teams["2"], 2, site="s02")
+        self.act("hearing", {"site": "s01"})
+        one, two = self.get()["teams"]
+        self.assertTrue(one["proposals"][0]["score"]["pending"])
+        self.assertTrue(two["proposals"][0]["score"]["valid"])
+        self.assertEqual(two["proposals"][0]["id"], second)
+        late = self.publish(teams["2"], 3)
+        self.act("hearing_decision", {"team": "1", "site": "s01", "choice": first, "decision": "approve"})
+        one, two = self.get()["teams"]
+        self.assertTrue(one["ready"])
+        self.assertFalse(two["ready"])
+        self.assertTrue(two["proposals"][0]["score"]["pending"])
+        self.act("hearing_decision", {"team": "2", "site": "s01", "choice": late, "decision": "approve"})
+        self.assertTrue(all(team["ready"] for team in self.get()["teams"]))
 
     def test_end_to_end_hearing_funding_and_archive(self):
         teams=self.setup_round()
@@ -84,7 +102,7 @@ class RoomTests(TestCase):
         for _ in range(2):
             self.assertEqual(self.send("event",event,self.host,"host",revision,"repeat-fixture-0001").status_code,200)
         self.assertEqual(len(self.get()["events"]),1)
-        self.act("hearing",{"team":"1","site":"s01"})
+        self.act("hearing",{"site":"s01"})
         self.assertFalse(self.get()["teams"][0]["official"]["score"]["valid"])
         self.act("fund",{"teams":["1"],"amount":100000,"reason":"Fixture investor award"})
         self.act("open")
