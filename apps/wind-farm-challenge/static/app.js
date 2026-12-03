@@ -90,6 +90,7 @@ function update(next,resetDraft=false,background=false) {
   const revision=state?.revision;
   const focused=root.contains(document.activeElement) && ["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName);
   const previous=state;
+  if(role==="host" && previous?.pin!==next.pin)preview=undefined;
   state=next;
   if(role==="host" && background && previous?.phase===next.phase){
     const comparable = ({now, ...data}) => JSON.stringify(data);
@@ -267,6 +268,9 @@ function studentView() {
   }
   if(state.phase==="tutorial")pieces.push(tutorial());
   if(state.phase==="round")pieces.push(planning());
+  if(state.scenario && ["review","checkpoint","final"].includes(state.phase)){
+    pieces.push(section(state.scenario.name,mapView(state.scenario,false),node("p",mapLegend(state.scenario))));
+  }
   if(["round","review","checkpoint","final"].includes(state.phase)){
     pieces.push(section("Official team proposal",scoreView(team.official?.score),breakdown(team.official?.score,state.scenario),
       team.official&&state.phase==="round"&&button("Copy official plan",()=>act("copy",{choice:"official"})),
@@ -314,15 +318,37 @@ function hostSetup(){
 }
 function eventPanel() {
   if(!["round","checkpoint"].includes(state.phase))return null;
-  const options=state.event_library.map(e=>[e.id,e.title]);
-  return details("Global events",form("Preview event",[field("Event",select("event",options)),
-    field("Intentional repeat",input("checkbox","repeat"))],async data=>{
-      preview={data,result:await act("preview",data),revision:state.revision};
-      render();
-    }),preview?.revision===state.revision&&node("div",null,
-      ...preview.result.changes.map(x=>node("p",x.site+": "+x.before+" → "+x.after)),
-      preview.result.uncertain.length>0&&node("p","Feasibility uncertain: "+preview.result.uncertain.join(", ")),
-      button(preview.result.uncertain.length?"Override and apply":"Apply event",()=>act("event",{...preview.data,override:preview.result.uncertain.length>0},"Apply this global event?"))),
+  const picker=select("event",state.event_library.map(e=>[e.id,e.title]),preview?.data.event);
+  const repeat=input("checkbox","repeat","",{checked:!!preview?.data.repeat});
+  const summary=node("div",null);
+  summary.setAttribute("aria-live","polite");
+  function updatePreview(){
+    summary.replaceChildren();
+    if(!preview || picker.value!==preview.data.event || repeat.checked!==preview.data.repeat)return;
+    const {result,data,revision}=preview;
+    const event=state.event_library.find(item=>item.id===data.event);
+    if(!event)return;
+    if(revision!==state.revision){
+      summary.append(node("p","Room conditions changed. Preview "+event.title+" again."));
+      return;
+    }
+    summary.append(node("h3",event.title+" preview"),node("p",event.narrative),
+      ...result.changes.map(x=>node("p",x.site+": "+x.before+" → "+x.after)));
+    if(result.no_effect)summary.append(node("p",result.no_effect));
+    for(const message of result.blockers)summary.append(node("p",message));
+    if(result.uncertain.length)summary.append(node("p","Feasibility uncertain: "+result.uncertain.join(", ")));
+    if(!result.blockers.length)summary.append(button(result.uncertain.length?"Override and apply":"Apply event",
+      ()=>act("event",{...data,override:result.uncertain.length>0},"Apply "+event.title+"?")));
+  }
+  picker.addEventListener("change",updatePreview);
+  repeat.addEventListener("change",updatePreview);
+  updatePreview();
+  return details("Global events",form("Preview event",[field("Event",picker),
+    field("Intentional repeat",repeat)],async data=>{
+      const revision=state.revision;
+      preview={data,result:await act("preview",data),revision};
+      render(true);
+    }),summary,
     ...state.events.map(e=>node("p",null,e.event.title+" · round "+e.round+(e.expires?" · expires entering round "+e.expires:"")+
       (e.reversed?" · reversed":"")," ",!e.reversed&&e.event.field!=="funding"&&button("Reverse",()=>act("reverse",{instance:e.id},"Withdraw this modifier?"),true))));
 }
