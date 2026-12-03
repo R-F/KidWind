@@ -1,0 +1,14 @@
+# Host quick start
+
+1. Start the app, sign in at `/host`, and create a room. Open `/display` on the projector. Students enter the LAN address and PIN on their own devices.
+2. Check attendance and assign balanced teams. Move students by hand if needed, then open naming. Resolve each ballot or let students run off a tie. Start the tutorial and open the first round when ready.
+3. Give teams time to explore and discuss. The clock is advisory. Close the round to review votes. Resolve any runoff or explicitly retain a previous plan. Open the checkpoint.
+4. Preview a global event and read its effects aloud. Apply it and choose **News** in projector controls if useful. For a funding opportunity, announce a verbal prompt, hear answers and issue a confirmed award to the selected recipients.
+5. For a community hearing, activate a site on a team. Ask students to acknowledge the concern, propose a relevant measure, explain expected impact and offer a feasible commitment. Invite classmates to question the team. Record approve, revise or reject for the relevant proposal and site.
+6. Open another round, or end at a checkpoint. Invite presentations on site choice, costs, wake and community trade-offs. Use projector controls to reveal designs only if desired. Finalize to archive winners and clear all active records. The Hall of Fame is host-only.
+
+## One-hour session
+
+Allow 8 minutes for join and naming, 5 for practice, 13 for initial planning, 7 for checkpoint and news, 12 for redesign or hearings, 10 for voting and presentations, and 5 for debrief and cleanup. Pause when classroom discussion needs more time.
+
+If a device drops offline, have the student reload the same browser. Replace the credential privately when the browser cookie is lost. Check the app README for firewall and peer network troubleshooting.

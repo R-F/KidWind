@@ -1,0 +1,2586 @@
+{
+  "maps": [
+    {
+      "id": "agriculture",
+      "version": 1,
+      "name": "Agricultural Valley",
+      "description": "Share productive farmland and preserve farm access.",
+      "sites": [
+        {
+          "id": "s01",
+          "name": "North Pasture",
+          "terrain": "pasture",
+          "tags": [
+            "working-land"
+          ],
+          "x": 65,
+          "y": 47,
+          "capacity": 5,
+          "restriction": "",
+          "install": 25000,
+          "distance": "3",
+          "energy": 105,
+          "wake": 9,
+          "approval": 82,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Keep livestock routes open",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Keep livestock routes open",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s02",
+          "name": "Hay Meadow",
+          "terrain": "pasture",
+          "tags": [
+            "working-land"
+          ],
+          "x": 200,
+          "y": 56,
+          "capacity": 4,
+          "restriction": "",
+          "install": 20000,
+          "distance": "2",
+          "energy": 85,
+          "wake": 9,
+          "approval": 87,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Keep livestock routes open",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Keep livestock routes open",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s03",
+          "name": "School Buffer",
+          "terrain": "protected",
+          "tags": [],
+          "x": 335,
+          "y": 65,
+          "capacity": 0,
+          "restriction": "Protected land or unsafe terrain",
+          "install": 0,
+          "distance": "1",
+          "energy": 90,
+          "wake": 9,
+          "approval": 0,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Protected land or unsafe terrain",
+          "required": [],
+          "measures": []
+        },
+        {
+          "id": "s04",
+          "name": "Orchard Edge",
+          "terrain": "orchard",
+          "tags": [
+            "working-land"
+          ],
+          "x": 470,
+          "y": 47,
+          "capacity": 2,
+          "restriction": "",
+          "install": 45000,
+          "distance": "2",
+          "energy": 94,
+          "wake": 9,
+          "approval": 72,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Protect harvest lanes",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Protect harvest lanes",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s05",
+          "name": "East Fields",
+          "terrain": "cropland",
+          "tags": [
+            "working-land"
+          ],
+          "x": 88,
+          "y": 138,
+          "capacity": 5,
+          "restriction": "",
+          "install": 30000,
+          "distance": "4",
+          "energy": 115,
+          "wake": 9,
+          "approval": 76,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Preserve tractor access",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Preserve tractor access",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s06",
+          "name": "Farm Lane",
+          "terrain": "cropland",
+          "tags": [
+            "working-land"
+          ],
+          "x": 223,
+          "y": 147,
+          "capacity": 3,
+          "restriction": "",
+          "install": 20000,
+          "distance": "1",
+          "energy": 78,
+          "wake": 9,
+          "approval": 75,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Preserve tractor access",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Preserve tractor access",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s07",
+          "name": "Canal Crossing",
+          "terrain": "wetland",
+          "tags": [
+            "wildlife"
+          ],
+          "x": 358,
+          "y": 129,
+          "capacity": 2,
+          "restriction": "",
+          "install": 72000,
+          "distance": "2",
+          "energy": 100,
+          "wake": 9,
+          "approval": 62,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Protect nesting habitat",
+          "required": [
+            "buffer"
+          ],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Protect nesting habitat",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s08",
+          "name": "Grain Depot",
+          "terrain": "industrial",
+          "tags": [],
+          "x": 493,
+          "y": 138,
+          "capacity": 3,
+          "restriction": "",
+          "install": 30000,
+          "distance": "1",
+          "energy": 72,
+          "wake": 9,
+          "approval": 90,
+          "sensitivity": 4,
+          "threshold": 55,
+          "concern": "Keep service roads clear",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Keep service roads clear",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s09",
+          "name": "West Fields",
+          "terrain": "cropland",
+          "tags": [
+            "working-land"
+          ],
+          "x": 65,
+          "y": 229,
+          "capacity": 6,
+          "restriction": "",
+          "install": 24000,
+          "distance": "5",
+          "energy": 120,
+          "wake": 9,
+          "approval": 83,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Preserve tractor access",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Preserve tractor access",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s10",
+          "name": "Calving Paddock",
+          "terrain": "pasture",
+          "tags": [
+            "working-land"
+          ],
+          "x": 200,
+          "y": 211,
+          "capacity": 2,
+          "restriction": "",
+          "install": 26000,
+          "distance": "3",
+          "energy": 88,
+          "wake": 9,
+          "approval": 66,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Keep livestock routes open",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Keep livestock routes open",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s11",
+          "name": "Marsh Preserve",
+          "terrain": "protected",
+          "tags": [],
+          "x": 335,
+          "y": 220,
+          "capacity": 0,
+          "restriction": "Protected land or unsafe terrain",
+          "install": 0,
+          "distance": "3",
+          "energy": 116,
+          "wake": 9,
+          "approval": 0,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Protected land or unsafe terrain",
+          "required": [],
+          "measures": []
+        },
+        {
+          "id": "s12",
+          "name": "Bluff Farm",
+          "terrain": "ridge",
+          "tags": [
+            "steep"
+          ],
+          "x": 470,
+          "y": 229,
+          "capacity": 4,
+          "restriction": "",
+          "install": 52000,
+          "distance": "5",
+          "energy": 154,
+          "wake": 14,
+          "approval": 68,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Reduce road erosion and preserve viewpoints",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Reduce road erosion and preserve viewpoints",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s13",
+          "name": "Co-op Lot",
+          "terrain": "industrial",
+          "tags": [],
+          "x": 88,
+          "y": 293,
+          "capacity": 2,
+          "restriction": "",
+          "install": 25000,
+          "distance": "1",
+          "energy": 66,
+          "wake": 9,
+          "approval": 91,
+          "sensitivity": 4,
+          "threshold": 55,
+          "concern": "Keep service roads clear",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Keep service roads clear",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s14",
+          "name": "South Bench",
+          "terrain": "ridge",
+          "tags": [
+            "steep"
+          ],
+          "x": 223,
+          "y": 302,
+          "capacity": 3,
+          "restriction": "",
+          "install": 59000,
+          "distance": "6",
+          "energy": 165,
+          "wake": 14,
+          "approval": 72,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Reduce road erosion and preserve viewpoints",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Reduce road erosion and preserve viewpoints",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s15",
+          "name": "Pump Station",
+          "terrain": "cropland",
+          "tags": [
+            "working-land"
+          ],
+          "x": 358,
+          "y": 311,
+          "capacity": 3,
+          "restriction": "",
+          "install": 22000,
+          "distance": "2",
+          "energy": 80,
+          "wake": 9,
+          "approval": 82,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Preserve tractor access",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Preserve tractor access",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s16",
+          "name": "Old Mill Hill",
+          "terrain": "ridge",
+          "tags": [
+            "steep"
+          ],
+          "x": 493,
+          "y": 293,
+          "capacity": 4,
+          "restriction": "",
+          "install": 43000,
+          "distance": "4",
+          "energy": 142,
+          "wake": 14,
+          "approval": 73,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Reduce road erosion and preserve viewpoints",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Reduce road erosion and preserve viewpoints",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        }
+      ],
+      "substation": [
+        285,
+        324
+      ],
+      "purchase": 150000,
+      "transmission": 25000,
+      "connection": 15000,
+      "budget": 3000000
+    },
+    {
+      "id": "mountain",
+      "version": 1,
+      "name": "Mountain Region",
+      "description": "Balance ridge winds against steep roads and trail impacts.",
+      "sites": [
+        {
+          "id": "s01",
+          "name": "Raven Summit",
+          "terrain": "ridge",
+          "tags": [
+            "steep"
+          ],
+          "x": 65,
+          "y": 47,
+          "capacity": 4,
+          "restriction": "",
+          "install": 99000,
+          "distance": "8",
+          "energy": 224,
+          "wake": 14,
+          "approval": 71,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Reduce road erosion and preserve viewpoints",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Reduce road erosion and preserve viewpoints",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s02",
+          "name": "Switchback",
+          "terrain": "ridge",
+          "tags": [
+            "steep"
+          ],
+          "x": 200,
+          "y": 56,
+          "capacity": 3,
+          "restriction": "",
+          "install": 72000,
+          "distance": "5",
+          "energy": 177,
+          "wake": 14,
+          "approval": 70,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Reduce road erosion and preserve viewpoints",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Reduce road erosion and preserve viewpoints",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s03",
+          "name": "Alpine Refuge",
+          "terrain": "protected",
+          "tags": [],
+          "x": 335,
+          "y": 65,
+          "capacity": 0,
+          "restriction": "Protected land or unsafe terrain",
+          "install": 0,
+          "distance": "7",
+          "energy": 230,
+          "wake": 9,
+          "approval": 0,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Protected land or unsafe terrain",
+          "required": [],
+          "measures": []
+        },
+        {
+          "id": "s04",
+          "name": "Quarry",
+          "terrain": "industrial",
+          "tags": [],
+          "x": 470,
+          "y": 47,
+          "capacity": 4,
+          "restriction": "",
+          "install": 35000,
+          "distance": "2",
+          "energy": 92,
+          "wake": 9,
+          "approval": 88,
+          "sensitivity": 4,
+          "threshold": 55,
+          "concern": "Keep service roads clear",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Keep service roads clear",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s05",
+          "name": "Pine Saddle",
+          "terrain": "forest",
+          "tags": [
+            "wildlife"
+          ],
+          "x": 88,
+          "y": 138,
+          "capacity": 5,
+          "restriction": "",
+          "install": 65000,
+          "distance": "6",
+          "energy": 157,
+          "wake": 9,
+          "approval": 78,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Preserve trail and habitat connections",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Preserve trail and habitat connections",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s06",
+          "name": "Granite Face",
+          "terrain": "ridge",
+          "tags": [
+            "steep"
+          ],
+          "x": 223,
+          "y": 147,
+          "capacity": 2,
+          "restriction": "",
+          "install": 120000,
+          "distance": "9",
+          "energy": 245,
+          "wake": 14,
+          "approval": 65,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Reduce road erosion and preserve viewpoints",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Reduce road erosion and preserve viewpoints",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s07",
+          "name": "Trail Junction",
+          "terrain": "forest",
+          "tags": [
+            "wildlife"
+          ],
+          "x": 358,
+          "y": 129,
+          "capacity": 2,
+          "restriction": "",
+          "install": 62000,
+          "distance": "4",
+          "energy": 124,
+          "wake": 9,
+          "approval": 60,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Preserve trail and habitat connections",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Preserve trail and habitat connections",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s08",
+          "name": "Valley Yard",
+          "terrain": "industrial",
+          "tags": [],
+          "x": 493,
+          "y": 138,
+          "capacity": 5,
+          "restriction": "",
+          "install": 22000,
+          "distance": "1",
+          "energy": 66,
+          "wake": 9,
+          "approval": 90,
+          "sensitivity": 4,
+          "threshold": 55,
+          "concern": "Keep service roads clear",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Keep service roads clear",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s09",
+          "name": "Cedar Shoulder",
+          "terrain": "forest",
+          "tags": [
+            "wildlife"
+          ],
+          "x": 65,
+          "y": 229,
+          "capacity": 4,
+          "restriction": "",
+          "install": 64000,
+          "distance": "4",
+          "energy": 143,
+          "wake": 9,
+          "approval": 77,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Preserve trail and habitat connections",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Preserve trail and habitat connections",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s10",
+          "name": "Avalanche Run",
+          "terrain": "protected",
+          "tags": [],
+          "x": 200,
+          "y": 211,
+          "capacity": 0,
+          "restriction": "Protected land or unsafe terrain",
+          "install": 0,
+          "distance": "6",
+          "energy": 180,
+          "wake": 9,
+          "approval": 0,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Protected land or unsafe terrain",
+          "required": [],
+          "measures": []
+        },
+        {
+          "id": "s11",
+          "name": "Fire Lookout",
+          "terrain": "ridge",
+          "tags": [
+            "steep"
+          ],
+          "x": 335,
+          "y": 220,
+          "capacity": 3,
+          "restriction": "",
+          "install": 90000,
+          "distance": "7",
+          "energy": 201,
+          "wake": 14,
+          "approval": 72,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Reduce road erosion and preserve viewpoints",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Reduce road erosion and preserve viewpoints",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s12",
+          "name": "South Pass",
+          "terrain": "ridge",
+          "tags": [
+            "steep"
+          ],
+          "x": 470,
+          "y": 229,
+          "capacity": 6,
+          "restriction": "",
+          "install": 76000,
+          "distance": "6",
+          "energy": 186,
+          "wake": 14,
+          "approval": 79,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Reduce road erosion and preserve viewpoints",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Reduce road erosion and preserve viewpoints",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s13",
+          "name": "Reservoir Verge",
+          "terrain": "wetland",
+          "tags": [
+            "wildlife"
+          ],
+          "x": 88,
+          "y": 293,
+          "capacity": 3,
+          "restriction": "",
+          "install": 65000,
+          "distance": "3",
+          "energy": 134,
+          "wake": 9,
+          "approval": 73,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Protect nesting habitat",
+          "required": [
+            "buffer"
+          ],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Protect nesting habitat",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s14",
+          "name": "Pine Camp",
+          "terrain": "forest",
+          "tags": [
+            "wildlife"
+          ],
+          "x": 223,
+          "y": 302,
+          "capacity": 2,
+          "restriction": "",
+          "install": 55000,
+          "distance": "3",
+          "energy": 111,
+          "wake": 9,
+          "approval": 68,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Preserve trail and habitat connections",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Preserve trail and habitat connections",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s15",
+          "name": "East Foothill",
+          "terrain": "pasture",
+          "tags": [
+            "working-land"
+          ],
+          "x": 358,
+          "y": 311,
+          "capacity": 4,
+          "restriction": "",
+          "install": 38000,
+          "distance": "3",
+          "energy": 110,
+          "wake": 9,
+          "approval": 83,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Keep livestock routes open",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Keep livestock routes open",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s16",
+          "name": "Timber Road",
+          "terrain": "forest",
+          "tags": [
+            "wildlife"
+          ],
+          "x": 493,
+          "y": 293,
+          "capacity": 4,
+          "restriction": "",
+          "install": 45000,
+          "distance": "2",
+          "energy": 106,
+          "wake": 9,
+          "approval": 76,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Preserve trail and habitat connections",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Preserve trail and habitat connections",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        }
+      ],
+      "substation": [
+        285,
+        324
+      ],
+      "purchase": 150000,
+      "transmission": 25000,
+      "connection": 15000,
+      "budget": 3000000
+    },
+    {
+      "id": "coastal",
+      "version": 1,
+      "name": "Coastal Region",
+      "description": "Compare steadier offshore winds with fishing access and costly connections.",
+      "sites": [
+        {
+          "id": "s01",
+          "name": "North Shoal",
+          "terrain": "marine",
+          "tags": [
+            "wildlife"
+          ],
+          "x": 65,
+          "y": 47,
+          "capacity": 5,
+          "restriction": "",
+          "install": 112000,
+          "distance": "9",
+          "energy": 245,
+          "wake": 11,
+          "approval": 70,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Keep fishing and habitat corridors open",
+          "required": [
+            "buffer"
+          ],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Keep fishing and habitat corridors open",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s02",
+          "name": "Harbor Works",
+          "terrain": "industrial",
+          "tags": [],
+          "x": 200,
+          "y": 56,
+          "capacity": 5,
+          "restriction": "",
+          "install": 31000,
+          "distance": "2",
+          "energy": 104,
+          "wake": 9,
+          "approval": 89,
+          "sensitivity": 4,
+          "threshold": 55,
+          "concern": "Keep service roads clear",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Keep service roads clear",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s03",
+          "name": "Seal Sanctuary",
+          "terrain": "protected",
+          "tags": [],
+          "x": 335,
+          "y": 65,
+          "capacity": 0,
+          "restriction": "Protected land or unsafe terrain",
+          "install": 0,
+          "distance": "8",
+          "energy": 246,
+          "wake": 9,
+          "approval": 0,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Protected land or unsafe terrain",
+          "required": [],
+          "measures": []
+        },
+        {
+          "id": "s04",
+          "name": "Salt Meadow",
+          "terrain": "wetland",
+          "tags": [
+            "wildlife"
+          ],
+          "x": 470,
+          "y": 47,
+          "capacity": 3,
+          "restriction": "",
+          "install": 64000,
+          "distance": "4",
+          "energy": 135,
+          "wake": 9,
+          "approval": 68,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Protect nesting habitat",
+          "required": [
+            "buffer"
+          ],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Protect nesting habitat",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s05",
+          "name": "East Bank",
+          "terrain": "marine",
+          "tags": [
+            "wildlife"
+          ],
+          "x": 88,
+          "y": 138,
+          "capacity": 6,
+          "restriction": "",
+          "install": 108000,
+          "distance": "12",
+          "energy": 260,
+          "wake": 11,
+          "approval": 77,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Keep fishing and habitat corridors open",
+          "required": [
+            "buffer"
+          ],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Keep fishing and habitat corridors open",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s06",
+          "name": "Fishing Reach",
+          "terrain": "marine",
+          "tags": [
+            "wildlife"
+          ],
+          "x": 223,
+          "y": 147,
+          "capacity": 4,
+          "restriction": "",
+          "install": 93000,
+          "distance": "7",
+          "energy": 205,
+          "wake": 11,
+          "approval": 61,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Keep fishing and habitat corridors open",
+          "required": [
+            "buffer"
+          ],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Keep fishing and habitat corridors open",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s07",
+          "name": "Port Storage",
+          "terrain": "industrial",
+          "tags": [],
+          "x": 358,
+          "y": 129,
+          "capacity": 3,
+          "restriction": "",
+          "install": 28000,
+          "distance": "1",
+          "energy": 89,
+          "wake": 9,
+          "approval": 91,
+          "sensitivity": 4,
+          "threshold": 55,
+          "concern": "Keep service roads clear",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Keep service roads clear",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s08",
+          "name": "Dune Edge",
+          "terrain": "coastal",
+          "tags": [],
+          "x": 493,
+          "y": 138,
+          "capacity": 3,
+          "restriction": "",
+          "install": 42000,
+          "distance": "3",
+          "energy": 123,
+          "wake": 9,
+          "approval": 75,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Protect dunes and pedestrian access",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Protect dunes and pedestrian access",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s09",
+          "name": "Outer Shelf",
+          "terrain": "marine",
+          "tags": [
+            "wildlife"
+          ],
+          "x": 65,
+          "y": 229,
+          "capacity": 4,
+          "restriction": "",
+          "install": 130000,
+          "distance": "15",
+          "energy": 280,
+          "wake": 11,
+          "approval": 78,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Keep fishing and habitat corridors open",
+          "required": [
+            "buffer"
+          ],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Keep fishing and habitat corridors open",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s10",
+          "name": "Breakwater",
+          "terrain": "coastal",
+          "tags": [],
+          "x": 200,
+          "y": 211,
+          "capacity": 3,
+          "restriction": "",
+          "install": 62000,
+          "distance": "3",
+          "energy": 150,
+          "wake": 9,
+          "approval": 83,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Protect dunes and pedestrian access",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Protect dunes and pedestrian access",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s11",
+          "name": "Tern Colony",
+          "terrain": "protected",
+          "tags": [],
+          "x": 335,
+          "y": 220,
+          "capacity": 0,
+          "restriction": "Protected land or unsafe terrain",
+          "install": 0,
+          "distance": "5",
+          "energy": 175,
+          "wake": 9,
+          "approval": 0,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Protected land or unsafe terrain",
+          "required": [],
+          "measures": []
+        },
+        {
+          "id": "s12",
+          "name": "South Point",
+          "terrain": "coastal",
+          "tags": [],
+          "x": 470,
+          "y": 229,
+          "capacity": 4,
+          "restriction": "",
+          "install": 55000,
+          "distance": "4",
+          "energy": 159,
+          "wake": 9,
+          "approval": 74,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Protect dunes and pedestrian access",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Protect dunes and pedestrian access",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s13",
+          "name": "Bay Flats",
+          "terrain": "wetland",
+          "tags": [
+            "wildlife"
+          ],
+          "x": 88,
+          "y": 293,
+          "capacity": 3,
+          "restriction": "",
+          "install": 72000,
+          "distance": "6",
+          "energy": 158,
+          "wake": 9,
+          "approval": 71,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Protect nesting habitat",
+          "required": [
+            "buffer"
+          ],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Protect nesting habitat",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s14",
+          "name": "Pilot Station",
+          "terrain": "coastal",
+          "tags": [],
+          "x": 223,
+          "y": 302,
+          "capacity": 2,
+          "restriction": "",
+          "install": 40000,
+          "distance": "2",
+          "energy": 114,
+          "wake": 9,
+          "approval": 81,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Protect dunes and pedestrian access",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Protect dunes and pedestrian access",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s15",
+          "name": "West Sound",
+          "terrain": "marine",
+          "tags": [
+            "wildlife"
+          ],
+          "x": 358,
+          "y": 311,
+          "capacity": 5,
+          "restriction": "",
+          "install": 97000,
+          "distance": "8",
+          "energy": 220,
+          "wake": 11,
+          "approval": 73,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Keep fishing and habitat corridors open",
+          "required": [
+            "buffer"
+          ],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Keep fishing and habitat corridors open",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s16",
+          "name": "Cliff Walk",
+          "terrain": "ridge",
+          "tags": [
+            "steep"
+          ],
+          "x": 493,
+          "y": 293,
+          "capacity": 3,
+          "restriction": "",
+          "install": 70000,
+          "distance": "5",
+          "energy": 175,
+          "wake": 14,
+          "approval": 67,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Reduce road erosion and preserve viewpoints",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Reduce road erosion and preserve viewpoints",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        }
+      ],
+      "substation": [
+        285,
+        324
+      ],
+      "purchase": 150000,
+      "transmission": 25000,
+      "connection": 15000,
+      "budget": 3000000
+    },
+    {
+      "id": "desert",
+      "version": 1,
+      "name": "Desert Basin",
+      "description": "Weigh long transmission routes against open terrain and wildlife corridors.",
+      "sites": [
+        {
+          "id": "s01",
+          "name": "Dry Lake",
+          "terrain": "basin",
+          "tags": [],
+          "x": 65,
+          "y": 47,
+          "capacity": 7,
+          "restriction": "",
+          "install": 25000,
+          "distance": "6",
+          "energy": 127,
+          "wake": 17,
+          "approval": 86,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Control road dust",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Control road dust",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s02",
+          "name": "Solar Yard",
+          "terrain": "industrial",
+          "tags": [],
+          "x": 200,
+          "y": 56,
+          "capacity": 4,
+          "restriction": "",
+          "install": 24000,
+          "distance": "1",
+          "energy": 79,
+          "wake": 9,
+          "approval": 91,
+          "sensitivity": 4,
+          "threshold": 55,
+          "concern": "Keep service roads clear",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Keep service roads clear",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s03",
+          "name": "Tortoise Reserve",
+          "terrain": "protected",
+          "tags": [],
+          "x": 335,
+          "y": 65,
+          "capacity": 0,
+          "restriction": "Protected land or unsafe terrain",
+          "install": 0,
+          "distance": "6",
+          "energy": 137,
+          "wake": 9,
+          "approval": 0,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Protected land or unsafe terrain",
+          "required": [],
+          "measures": []
+        },
+        {
+          "id": "s04",
+          "name": "Mesa Rim",
+          "terrain": "ridge",
+          "tags": [
+            "steep"
+          ],
+          "x": 470,
+          "y": 47,
+          "capacity": 4,
+          "restriction": "",
+          "install": 62000,
+          "distance": "11",
+          "energy": 197,
+          "wake": 14,
+          "approval": 75,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Reduce road erosion and preserve viewpoints",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Reduce road erosion and preserve viewpoints",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s05",
+          "name": "Salt Pan",
+          "terrain": "basin",
+          "tags": [],
+          "x": 88,
+          "y": 138,
+          "capacity": 6,
+          "restriction": "",
+          "install": 32000,
+          "distance": "8",
+          "energy": 144,
+          "wake": 17,
+          "approval": 81,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Control road dust",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Control road dust",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s06",
+          "name": "Rail Spur",
+          "terrain": "industrial",
+          "tags": [],
+          "x": 223,
+          "y": 147,
+          "capacity": 4,
+          "restriction": "",
+          "install": 26000,
+          "distance": "2",
+          "energy": 87,
+          "wake": 9,
+          "approval": 88,
+          "sensitivity": 4,
+          "threshold": 55,
+          "concern": "Keep service roads clear",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Keep service roads clear",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s07",
+          "name": "Flash Flood Wash",
+          "terrain": "protected",
+          "tags": [],
+          "x": 358,
+          "y": 129,
+          "capacity": 0,
+          "restriction": "Protected land or unsafe terrain",
+          "install": 0,
+          "distance": "4",
+          "energy": 99,
+          "wake": 9,
+          "approval": 0,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Protected land or unsafe terrain",
+          "required": [],
+          "measures": []
+        },
+        {
+          "id": "s08",
+          "name": "Yucca Flats",
+          "terrain": "scrub",
+          "tags": [
+            "wildlife"
+          ],
+          "x": 493,
+          "y": 138,
+          "capacity": 5,
+          "restriction": "",
+          "install": 43000,
+          "distance": "6",
+          "energy": 131,
+          "wake": 9,
+          "approval": 74,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Maintain wildlife crossings",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Maintain wildlife crossings",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s09",
+          "name": "Basin Gate",
+          "terrain": "basin",
+          "tags": [],
+          "x": 65,
+          "y": 229,
+          "capacity": 4,
+          "restriction": "",
+          "install": 31000,
+          "distance": "4",
+          "energy": 111,
+          "wake": 17,
+          "approval": 85,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Control road dust",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Control road dust",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s10",
+          "name": "Dune Crest",
+          "terrain": "scrub",
+          "tags": [
+            "wildlife"
+          ],
+          "x": 200,
+          "y": 211,
+          "capacity": 3,
+          "restriction": "",
+          "install": 57000,
+          "distance": "9",
+          "energy": 165,
+          "wake": 9,
+          "approval": 72,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Maintain wildlife crossings",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Maintain wildlife crossings",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s11",
+          "name": "Far Mesa",
+          "terrain": "ridge",
+          "tags": [
+            "steep"
+          ],
+          "x": 335,
+          "y": 220,
+          "capacity": 5,
+          "restriction": "",
+          "install": 66000,
+          "distance": "16",
+          "energy": 225,
+          "wake": 14,
+          "approval": 82,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Reduce road erosion and preserve viewpoints",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Reduce road erosion and preserve viewpoints",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s12",
+          "name": "Ranger Track",
+          "terrain": "scrub",
+          "tags": [
+            "wildlife"
+          ],
+          "x": 470,
+          "y": 229,
+          "capacity": 3,
+          "restriction": "",
+          "install": 45000,
+          "distance": "5",
+          "energy": 113,
+          "wake": 9,
+          "approval": 71,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Maintain wildlife crossings",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Maintain wildlife crossings",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s13",
+          "name": "Gravel Bench",
+          "terrain": "basin",
+          "tags": [],
+          "x": 88,
+          "y": 293,
+          "capacity": 4,
+          "restriction": "",
+          "install": 30000,
+          "distance": "4",
+          "energy": 116,
+          "wake": 17,
+          "approval": 87,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Control road dust",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Control road dust",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s14",
+          "name": "Lost Canyon",
+          "terrain": "ridge",
+          "tags": [
+            "steep"
+          ],
+          "x": 223,
+          "y": 302,
+          "capacity": 3,
+          "restriction": "",
+          "install": 75000,
+          "distance": "13",
+          "energy": 205,
+          "wake": 14,
+          "approval": 68,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Reduce road erosion and preserve viewpoints",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Reduce road erosion and preserve viewpoints",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s15",
+          "name": "Water Depot",
+          "terrain": "industrial",
+          "tags": [],
+          "x": 358,
+          "y": 311,
+          "capacity": 3,
+          "restriction": "",
+          "install": 25000,
+          "distance": "2",
+          "energy": 77,
+          "wake": 9,
+          "approval": 89,
+          "sensitivity": 4,
+          "threshold": 55,
+          "concern": "Keep service roads clear",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Keep service roads clear",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        },
+        {
+          "id": "s16",
+          "name": "Lizard Corridor",
+          "terrain": "scrub",
+          "tags": [
+            "wildlife"
+          ],
+          "x": 493,
+          "y": 293,
+          "capacity": 4,
+          "restriction": "",
+          "install": 52000,
+          "distance": "7",
+          "energy": 147,
+          "wake": 9,
+          "approval": 69,
+          "sensitivity": 6,
+          "threshold": 55,
+          "concern": "Maintain wildlife crossings",
+          "required": [],
+          "measures": [
+            {
+              "id": "buffer",
+              "name": "Maintain wildlife crossings",
+              "cost": 28000,
+              "approval": 13,
+              "study": false
+            },
+            {
+              "id": "study",
+              "name": "Survey impacts and adapt the construction plan",
+              "cost": 18000,
+              "approval": 9,
+              "study": true
+            }
+          ]
+        }
+      ],
+      "substation": [
+        285,
+        324
+      ],
+      "purchase": 150000,
+      "transmission": 25000,
+      "connection": 15000,
+      "budget": 3000000
+    }
+  ],
+  "events": [
+    {
+      "id": "news-01",
+      "title": "Steel shortage",
+      "narrative": "Suppliers report a shortage of turbine steel.",
+      "field": "purchase",
+      "op": "mul",
+      "value": 115,
+      "terrain": null,
+      "duration": 0
+    },
+    {
+      "id": "news-02",
+      "title": "Factory expansion",
+      "narrative": "A new factory increases turbine supply.",
+      "field": "purchase",
+      "op": "mul",
+      "value": 90,
+      "terrain": null,
+      "duration": 0
+    },
+    {
+      "id": "news-03",
+      "title": "Copper delay",
+      "narrative": "Cable suppliers announce a temporary surcharge.",
+      "field": "transmission",
+      "op": "add",
+      "value": 5000,
+      "terrain": null,
+      "duration": 2
+    },
+    {
+      "id": "news-04",
+      "title": "Grid upgrade",
+      "narrative": "The utility reduces connection fees.",
+      "field": "connection",
+      "op": "add",
+      "value": -4000,
+      "terrain": null,
+      "duration": 0
+    },
+    {
+      "id": "news-05",
+      "title": "Grid congestion",
+      "narrative": "New grid capacity is more costly this round.",
+      "field": "connection",
+      "op": "add",
+      "value": 8000,
+      "terrain": null,
+      "duration": 1
+    },
+    {
+      "id": "news-06",
+      "title": "Road washout",
+      "narrative": "Crews face higher access costs on ridges.",
+      "field": "install",
+      "op": "add",
+      "value": 22000,
+      "terrain": "ridge",
+      "duration": 2
+    },
+    {
+      "id": "news-07",
+      "title": "Trail partnership",
+      "narrative": "Shared access improvements reduce forest installation costs.",
+      "field": "install",
+      "op": "mul",
+      "value": 85,
+      "terrain": "forest",
+      "duration": 0
+    },
+    {
+      "id": "news-08",
+      "title": "Barge shortage",
+      "narrative": "A vessel shortage increases offshore installation prices.",
+      "field": "install",
+      "op": "add",
+      "value": 30000,
+      "terrain": "marine",
+      "duration": 2
+    },
+    {
+      "id": "news-09",
+      "title": "Port expansion",
+      "narrative": "Extra berth space lowers offshore installation costs.",
+      "field": "install",
+      "op": "mul",
+      "value": 85,
+      "terrain": "marine",
+      "duration": 0
+    },
+    {
+      "id": "news-10",
+      "title": "Dust rules",
+      "narrative": "Construction road controls add installation costs in basins.",
+      "field": "install",
+      "op": "add",
+      "value": 12000,
+      "terrain": "basin",
+      "duration": 0
+    },
+    {
+      "id": "news-11",
+      "title": "Farm access grant",
+      "narrative": "A regional fund rewards companies for participating.",
+      "field": "funding",
+      "op": "add",
+      "value": 150000,
+      "terrain": null,
+      "duration": 0
+    },
+    {
+      "id": "news-12",
+      "title": "Classroom energy grant",
+      "narrative": "Every company receives an equal project grant.",
+      "field": "funding",
+      "op": "add",
+      "value": 100000,
+      "terrain": null,
+      "duration": 0
+    },
+    {
+      "id": "news-13",
+      "title": "Ridge measurements",
+      "narrative": "New measurements raise fictional ridge energy estimates.",
+      "field": "energy",
+      "op": "mul",
+      "value": 110,
+      "terrain": "ridge",
+      "duration": 0
+    },
+    {
+      "id": "news-14",
+      "title": "Calmer coastal winds",
+      "narrative": "Revised measurements lower coastal estimates.",
+      "field": "energy",
+      "op": "mul",
+      "value": 90,
+      "terrain": "coastal",
+      "duration": 0
+    },
+    {
+      "id": "news-15",
+      "title": "Offshore measurements",
+      "narrative": "Buoys report more consistent fictional offshore winds.",
+      "field": "energy",
+      "op": "mul",
+      "value": 108,
+      "terrain": "marine",
+      "duration": 0
+    },
+    {
+      "id": "news-16",
+      "title": "Basin wind season",
+      "narrative": "Strong seasonal winds raise modeled basin output.",
+      "field": "energy",
+      "op": "mul",
+      "value": 115,
+      "terrain": "basin",
+      "duration": 2
+    },
+    {
+      "id": "news-17",
+      "title": "Field measurements",
+      "narrative": "New instruments improve field energy estimates.",
+      "field": "energy",
+      "op": "add",
+      "value": 8,
+      "terrain": "cropland",
+      "duration": 0
+    },
+    {
+      "id": "news-18",
+      "title": "Forest turbulence",
+      "narrative": "Revised estimates increase forest wake penalties.",
+      "field": "wake",
+      "op": "add",
+      "value": 4,
+      "terrain": "forest",
+      "duration": 0
+    },
+    {
+      "id": "news-19",
+      "title": "Wake controller",
+      "narrative": "A turbine controller reduces density penalties.",
+      "field": "wake",
+      "op": "mul",
+      "value": 75,
+      "terrain": null,
+      "duration": 0
+    },
+    {
+      "id": "news-20",
+      "title": "Ridge turbulence",
+      "narrative": "A wind survey increases modeled ridge wake losses.",
+      "field": "wake",
+      "op": "add",
+      "value": 5,
+      "terrain": "ridge",
+      "duration": 0
+    },
+    {
+      "id": "news-21",
+      "title": "Farm petition",
+      "narrative": "Farmers ask for stronger access commitments.",
+      "field": "approval",
+      "op": "add",
+      "value": -10,
+      "terrain": "cropland",
+      "duration": 0
+    },
+    {
+      "id": "news-22",
+      "title": "Fishing petition",
+      "narrative": "Fishing groups request more space around turbines.",
+      "field": "approval",
+      "op": "add",
+      "value": -9,
+      "terrain": "marine",
+      "duration": 0
+    },
+    {
+      "id": "news-23",
+      "title": "Trail agreement",
+      "narrative": "Trail associations support improved access.",
+      "field": "approval",
+      "op": "add",
+      "value": 9,
+      "terrain": "forest",
+      "duration": 0
+    },
+    {
+      "id": "news-24",
+      "title": "Wetland buffer",
+      "narrative": "A seasonal nesting buffer reduces available capacity.",
+      "field": "capacity",
+      "op": "add",
+      "value": -1,
+      "terrain": "wetland",
+      "duration": 2
+    },
+    {
+      "id": "news-25",
+      "title": "Wildlife crossing",
+      "narrative": "A new corridor reduces scrubland capacity.",
+      "field": "capacity",
+      "op": "add",
+      "value": -1,
+      "terrain": "scrub",
+      "duration": 0
+    },
+    {
+      "id": "news-26",
+      "title": "Storm preparation",
+      "narrative": "Temporary storm precautions increase coastal installation costs.",
+      "field": "install",
+      "op": "add",
+      "value": 16000,
+      "terrain": "coastal",
+      "duration": 1
+    },
+    {
+      "id": "news-27",
+      "title": "Route rebate",
+      "narrative": "A transmission rebate reduces the per-kilometer price.",
+      "field": "transmission",
+      "op": "mul",
+      "value": 80,
+      "terrain": null,
+      "duration": 0
+    },
+    {
+      "id": "news-28",
+      "title": "Permitting review",
+      "narrative": "Community thresholds rise near wetland habitats.",
+      "field": "threshold",
+      "op": "add",
+      "value": 8,
+      "terrain": "wetland",
+      "duration": 0
+    },
+    {
+      "id": "news-29",
+      "title": "Factory inspection",
+      "narrative": "Inspection temporarily increases the price of turbines.",
+      "field": "purchase",
+      "op": "add",
+      "value": 17000,
+      "terrain": null,
+      "duration": 1
+    },
+    {
+      "id": "news-30",
+      "title": "Quarry equipment",
+      "narrative": "Industrial sites benefit from construction equipment already on-site.",
+      "field": "install",
+      "op": "mul",
+      "value": 70,
+      "terrain": "industrial",
+      "duration": 0
+    }
+  ]
+}
