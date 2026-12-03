@@ -5,6 +5,12 @@ const notice = document.querySelector("#notice");
 document.querySelector("#role").textContent = {host:"Host controls",student:"Student workspace",display:"Classroom display"}[role];
 let state, catalog, connection, reconnectTimer, offset = 0, draft, draftKey, hall, preview;
 let busy = false;
+let hostUpdatePending = false;
+let hostPointerDown = false;
+const hostFieldDefaults = new WeakMap();
+const hostEditing = () => hostPointerDown ||
+  (root.contains(document.activeElement) && document.activeElement.matches("input,textarea,select"));
+if (role==="display") document.querySelector("#timer").hidden=true;
 const dollars = value => new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(value);
 const phaseNames = {idle:"Set up a room",join:"Join the challenge",lobby:"Lobby",naming:"Name your company",tutorial:"Practice round",
   round:"Design and vote",review:"Review proposals",checkpoint:"Checkpoint",final:"Final debrief",complete:"Results archived"};
@@ -23,9 +29,10 @@ function title(text, sub) {
 function section(text,...children) { return node("section",null,node("h2",text),...children); }
 function details(text,...children) { return node("details",null,node("summary",text),...children); }
 function input(type,name,value="",extra={}) { return Object.assign(node("input",null),{type,name,value,...extra}); }
-function select(name, options) {
+function select(name, options, selected) {
   const el=node("select",null,...options.map(([key,text])=>Object.assign(node("option",text),{value:key})));
   el.name=name;
+  if(selected!==undefined)el.value=selected;
   return el;
 }
 function field(text,el) {el.setAttribute("aria-label",text);return node("label",null,text,el);}
@@ -55,7 +62,7 @@ async function request(path,method="GET",data) {
   const res=await fetch(path,{method,headers:{"Content-Type":"application/json"},body:data===undefined?undefined:JSON.stringify(data)});
   const reply=await res.json();
   if (!res.ok) {
-    if(reply.state) update(reply.state);
+    if(reply.state) update(reply.state,false,true);
     const error=new Error(reply.detail || "Request failed");
     error.status=res.status;
     throw error;
@@ -76,13 +83,21 @@ async function act(action,data={},confirmText="") {
   if(reply.state)update(reply.state,action==="copy");
   return reply;
 }
-function update(next,resetDraft=false) {
+function update(next,resetDraft=false,background=false) {
   if(next.now) offset=next.now-Date.now()/1000;
   const key=[next.identity,next.team?.id,next.round].join("/");
   if(resetDraft || key!==draftKey || !draft) {draft=clone(next.draft||{});draftKey=key;}
   const revision=state?.revision;
   const focused=root.contains(document.activeElement) && ["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName);
+  const previous=state;
   state=next;
+  if(role==="host" && background && previous?.phase===next.phase){
+    const comparable = ({now, ...data}) => JSON.stringify(data);
+    if(comparable(previous)===comparable(next))return;
+    if(hostEditing()){hostUpdatePending=true;return;}
+    render(true);
+    return;
+  }
   if (focused && revision===next.revision && !resetDraft) return;
   if(focused && !resetDraft && !busy) {
     root.addEventListener("focusout",()=>setTimeout(()=>{if(!root.contains(document.activeElement))render();},0),{once:true});
@@ -94,7 +109,7 @@ function connect() {
   if(connection && connection.readyState<=1)return;
   const scheme=location.protocol==="https:"?"wss:":"ws:";
   connection=new WebSocket(scheme+"//"+location.host+"/ws/"+role);
-  connection.onmessage=event=>update(JSON.parse(event.data));
+  connection.onmessage=event=>update(JSON.parse(event.data),false,true);
   connection.onclose=()=>{
     clearTimeout(reconnectTimer);
     if (state?.phase==="join" || state?.phase==="login") return;
@@ -107,7 +122,7 @@ async function refresh() {
   try {
     const next=await request("/api/state/"+role);
     if(role==="host" && !catalog) catalog=await request("/api/catalog");
-    update(next);
+    update(next,false,!!state);
     if(next.phase!=="join")connect();
   } catch(error) {
     if(role==="host" && error.status===401){update({phase:"login"});return;}
@@ -116,9 +131,12 @@ async function refresh() {
 }
 function clock() {
   const value=state?.deadline ? state.deadline-(Date.now()/1000+offset) : state?.remaining;
-  document.querySelector("#timer").textContent=(state?.phase==="round" || state?.phase==="review") && value!=null
+  const timer=document.querySelector(role==="display"?"#round-timer":"#timer");
+  if(!timer)return;
+  const text=(state?.phase==="round" || state?.phase==="review") && value!=null
     ? [Math.floor(Math.max(0,Math.ceil(value))/60),String(Math.max(0,Math.ceil(value))%60).padStart(2,"0")].join(":")
       +(state.deadline?"":" · paused") : "";
+  if(timer.textContent!==text)timer.textContent=text;
 }
 setInterval(clock,300);
 function scoreView(s) {
@@ -136,22 +154,22 @@ function breakdown(s,map) {
     s.sites.map(row=>[map.sites.find(x=>x.id===row.site)?.name||row.site,...Object.values(row.parts).map(dollars),
       row.gross+" / "+row.net,row.potential+" / "+row.effective])));
 }
-function mapView(map) {
+function mapView(map, interactive=true) {
   const svg=(tag,attrs)=>{const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
     Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));return el;};
-  const image=svg("svg",{viewBox:"0 0 580 370",role:"group","aria-label":map.name+" site map"});
+  const image=svg("svg",{viewBox:"0 0 580 370",role:interactive?"group":"img","aria-label":map.name+" site map"});
   const [x,y]=map.substation;
   for(const site of map.sites)image.append(svg("line",{x1:x,y1:y,x2:site.x,y2:site.y,class:"route"}));
   image.append(svg("rect",{x:x-6,y:y-6,width:12,height:12,fill:"#183037"}));
   for(const site of map.sites){
-    const target=svg("a",{href:"#"+site.id,"aria-label":site.name+(site.restriction?", restricted":"")});
+    const target=interactive?svg("a",{href:"#"+site.id,"aria-label":site.name+(site.restriction?", restricted":"")}):svg("g",{});
     target.append(svg("circle",{cx:site.x,cy:site.y,r:17,class:site.terrain}));
     const mark=svg("text",{x:site.x,y:site.y+4,"text-anchor":"middle"});
     mark.textContent=site.restriction?"×":site.id.slice(1);
     const label=svg("text",{x:site.x,y:site.y+30,"text-anchor":"middle"});
     label.textContent=site.name;
     target.append(mark,label);
-    target.addEventListener("click",e=>{e.preventDefault();document.getElementById(site.id)?.focus();});
+    if(interactive)target.addEventListener("click",e=>{e.preventDefault();document.getElementById(site.id)?.focus();});
     image.append(target);
   }
   return image;
@@ -294,19 +312,36 @@ function hostTeam(t) {
     field("Retain previous plan provisionally",input("checkbox","provisional"))],
     x=>act("resolve",{...x,team:t.id},"Confirm this team resolution?")));
   if(["round","checkpoint","review"].includes(phase)){
-    controls.push(form("Activate hearing",[
-      field("Site",select("site",state.scenario.sites.filter(s=>!s.restriction).map(s=>[s.id,s.name]))),
-      field("Optional concern",input("text","concern"))],x=>act("hearing",{...x,team:t.id},"Activate this hearing?")));
-    if(Object.keys(t.hearings).length)controls.push(form("Record hearing outcome",[
-      field("Site",select("site",Object.keys(t.hearings).map(id=>[id,state.scenario.sites.find(s=>s.id===id).name]))),
+    const sites=state.scenario.sites.filter(s=>!s.restriction);
+    if(sites.length){
+      const sitePicker=select("site",sites.map(s=>[s.id,s.name]));
+      const scenario=Object.assign(node("textarea",""),{name:"scenario",maxLength:800,rows:3});
+      const prompts=node("div",null);
+      function updatePrompts(){
+        const topic=hearingTopic(sites.find(site=>site.id===sitePicker.value).terrain);
+        prompts.replaceChildren(node("p",topic.situation),node("p","Suggested roles: "+topic.roles),
+          node("ul",null,...topic.questions.map(question=>node("li",question))));
+      }
+      sitePicker.addEventListener("change",updatePrompts);
+      updatePrompts();
+      controls.push(details("Facilitate a community hearing",form("Activate hearing",[
+        field("Site",sitePicker),field("Optional concern",input("text","concern","",{maxLength:150})),
+        field("Optional custom scenario",scenario),prompts],x=>act("hearing",{...x,team:t.id},"Activate this hearing?"))));
+    }
+    const hearings=Object.entries(t.hearings).sort(([,a],[,b])=>(b.opened_revision||0)-(a.opened_revision||0));
+    if(hearings.length)controls.push(details("Activated hearing scenarios",...hearings.map(([id,hearing])=>{
+      const site=state.scenario.sites.find(item=>item.id===id);
+      return node("div",null,node("h3",site.name),node("p",hearing.scenario||hearingTopic(site.terrain).situation));
+    })),form("Record hearing outcome",[
+      field("Site",select("site",hearings.map(([id])=>[id,state.scenario.sites.find(s=>s.id===id).name]))),
       field("Proposal",select("choice",[["official","Official proposal"],...t.proposals.map(p=>[p.id,p.author])])),
       field("Outcome",select("decision",[["approve","Approve"],["revise","Revise"],["reject","Reject"]]))],
       x=>act("hearing_decision",{...x,team:t.id},"Record this outcome?")));
   }
-  return details(t.name+" · "+(t.ready?"Ready":t.resolved?"Resolved":t.quorum+" active"),
+  return Object.assign(details(t.name+" · "+(t.ready?"Ready":t.resolved?"Resolved":t.quorum+" active"),
     t.runoff&&node("p","Runoff: ask students to discuss and vote again."),
     scoreView(t.official?.score),breakdown(t.official?.score,state.scenario),
-    table(["Proposal","Votes","Score and validation"],t.proposals.map(p=>[p.author,p.votes,scoreView(p.score)])),...controls);
+    table(["Proposal","Votes","Score and validation"],t.proposals.map(p=>[p.author,p.votes,scoreView(p.score)])),...controls),{id:"host-team-"+t.id});
 }
 function hallPanel() {
   const filters=[field("Map ID",input("text","map_id")),field("Difficulty",select("difficulty",[["","Any"],...Object.keys(catalog.presets).map(p=>[p,p])])),
@@ -331,11 +366,11 @@ function editors(){
     const choices=select("source",rows.map(r=>[r.id,r.name||r.title]));
     const area=Object.assign(node("textarea",JSON.stringify(rows[0],null,2)),{name:"json",required:true});
     choices.addEventListener("change",()=>{area.value=JSON.stringify(rows.find(x=>x.id===choices.value),null,2);});
-    return details(title,node("p","Choose a source and use a custom ID to save a reusable variant. Active rooms keep their snapshots."),
+    return Object.assign(details(title,node("p","Choose a source and use a custom ID to save a reusable variant. Active rooms keep their snapshots."),
       form("Validate and save",[field("Source",choices),field("Editable JSON",area)],async x=>{
         const item=await act(action,JSON.parse(x.json));catalog=await request("/api/catalog");
         notice.textContent="Saved "+(item.name||item.title);render();
-      }));
+      })),{id:"host-"+action});
   }
   return details("Scenario and event editors",editor("Map and financial values",catalog.maps,"save_scenario"),
     editor("Event fields and modifiers",catalog.events,"save_event"));
@@ -369,14 +404,14 @@ function hostView(){
         const reply=await act("recover",{player:p.id},"Replace this student's existing recovery credential?");
         if(reply)window.prompt("Share privately with "+p.name,reply.recovery);
       },true),
-      phase==="lobby"&&state.teams.length>0&&form("Move",[field("Move to",select("team",state.teams.map(t=>[t.id,t.name])))],
-        x=>act("move",{...x,player:p.id}))) ])));
+      phase==="lobby"&&state.teams.length>0&&Object.assign(form("Move",[field("Move to",select("team",state.teams.map(t=>[t.id,t.name])))],
+        x=>act("move",{...x,player:p.id})),{id:"host-move-"+p.id})) ])));
   return [title(phaseNames[phase],"Round "+state.round+" · "+state.scenario.name+" · "+state.difficulty),
     section("Classroom connection",node("p",null,link(state.url,state.url)," · PIN ",node("strong",state.pin)," · ",link("Open projector view","/display")),
       node("p",state.readiness.ready+" of "+state.readiness.total+" teams ready"),node("div",null,...primary)),
     ranking(state.results||state.standings,state.winners),bulletin(state.bulletin),attendance,
     ...state.teams.map(hostTeam),eventPanel(),
-    details("Projector controls",form("Update projector",[field("Content",select("view",["overview","news","hearings","challenge","standings","results"].map(x=>[x,x]))),
+    details("Projector controls",form("Update projector",[field("Content",select("view",["overview","news","hearings","challenge","standings","results"].map(x=>[x,x]),state.display)),
       field("Reveal standings",input("checkbox","standings","",{checked:!!state.standings})),
       field("Reveal designs during final debrief",input("checkbox","designs","",{checked:!!state.designs}))],x=>act("display",x))),
     ["round","review","checkpoint"].includes(phase)&&details("Funding and challenges",
@@ -393,24 +428,89 @@ function displayView(){
   const objective={lobby:"Join with your nickname and wait for team assignment.",naming:"Suggest and vote on a company name.",
     round:"Compare costs, wake and site impacts. Discuss and vote on a plan.",review:"Check your ballot. If your company has a runoff, discuss and vote again.",
     checkpoint:"Review the latest conditions before the next round.",final:"Explain your design choices and trade-offs."}[state.phase];
-  if(state.readiness)result.push(section(state.round?"Round "+state.round:"Classroom status",
-    objective&&node("p",objective),node("p",state.readiness.ready+" of "+state.readiness.total+" teams ready")));
+  const map=state.map&&section(state.map.name,mapView(state.map,false),
+    node("p","Square: substation · ×: restricted site · Dashed lines: possible connection routes"));
+  if(state.display!=="hearings")result.push(map);
   if(state.display==="news")result.push(bulletin(state.bulletin));
   if(state.display==="challenge")result.push(section("Class challenge",node("p",state.challenge||"Wait for instructions from the host.")));
-  if(state.display==="hearings")result.push(section("Community hearings",...(state.hearings||[]).map(h=>node("p",h.team+" · "+h.site+" · "+h.concern+" · "+h.options.join(", ")))));
+  if(state.display==="hearings")result.push(Object.assign(node("div",null,map,section("Community hearings",
+    ...(state.hearings?.length?state.hearings.map(hearingCard):[node("p","No hearings have been activated.")]))),
+    {className:"hearing-display"}));
   if(state.phase==="tutorial")result.push(tutorial());
   result.push(ranking(state.results||state.standings,state.winners));
   if(state.designs)result.push(...state.designs.map(x=>section(x.name,scoreView(x.official?.score),
     ...Object.entries(x.official?.plan||{}).map(([id,p])=>node("p",id+" · "+p.count+" turbines · "+p.measures.join(", "))))));
+  if(state.readiness)result.push(Object.assign(section(state.round?"Round "+state.round:"Classroom status",
+    objective&&node("p",objective),node("p",state.readiness.ready+" of "+state.readiness.total+" teams ready"),
+    Object.assign(node("p",""),{id:"round-timer"})),{className:"round-status"}));
   return result;
 }
-function render(){
+function hearingCard(hearing){
+  const topic=hearingTopic(hearing.terrain);
+  const graphic=Object.assign(node("span",topic.graphic),{className:"hearing-icon"});
+  graphic.setAttribute("aria-hidden","true");
+  const figure=node("figure",null,graphic,node("figcaption",topic.caption));
+  return Object.assign(node("article",null,figure,node("div",null,
+    node("h3",hearing.team+" · "+hearing.site),node("p",hearing.concern+" · "+hearing.decision),
+    node("p",hearing.scenario||topic.situation),node("h4","Questions for the company"),
+    node("ul",null,...topic.questions.map(question=>node("li",question))),
+    hearing.options.length>0&&node("p","Available mitigation: "+hearing.options.join(" · ")))),
+    {className:"hearing-card"});
+}
+function hostFields(){
+  return Array.from(root.querySelectorAll("form")).flatMap(form=>{
+    const scope=form.closest("[id]")?.id;
+    const action=form.querySelector('button[type="submit"]').textContent;
+    return Array.from(form.querySelectorAll("select,input:not([type=password]),textarea"),field=>({
+      field, key:JSON.stringify([scope,action,field.name])
+    }));
+  });
+}
+function fieldValue(field){
+  return field.type==="checkbox"?field.checked:field.multiple?
+    Array.from(field.selectedOptions,option=>option.value):field.value;
+}
+function flushHostUpdate(){
+  if(!hostUpdatePending)return;
+  setTimeout(()=>{
+    if(hostUpdatePending && !busy && !hostEditing())render(true);
+  },0);
+}
+if(role==="host"){
+  root.addEventListener("focusout",flushHostUpdate);
+  root.addEventListener("pointerdown",()=>{hostPointerDown=true;});
+  for(const event of ["pointerup","pointercancel","blur"])window.addEventListener(event,()=>{
+    hostPointerDown=false;
+    flushHostUpdate();
+  });
+}
+function render(preserveHostFields=false){
   if(!state)return;
-  const open=[...root.querySelectorAll("details[open]")].map(x=>x.firstChild.textContent);
+  hostUpdatePending=false;
+  const edits=new Map();
+  if(role==="host" && preserveHostFields){
+    for(const {field,key} of hostFields()){
+      const value=fieldValue(field);
+      if(JSON.stringify(value)!==hostFieldDefaults.get(field))edits.set(key,value);
+    }
+  }
+  const detailKey=detail=>JSON.stringify([detail.closest("[id]")?.id,detail.id||detail.firstChild.textContent]);
+  const open=new Set(Array.from(root.querySelectorAll("details[open]"),detailKey));
   root.className=role;
   const items=role==="host"?hostView():role==="display"?displayView():studentView();
   root.replaceChildren(...items.filter(Boolean));
-  root.querySelectorAll("details").forEach(el=>{if(open.includes(el.firstChild.textContent))el.open=true;});
+  if(role==="host")for(const {field,key} of hostFields()){
+    hostFieldDefaults.set(field,JSON.stringify(fieldValue(field)));
+    if(!edits.has(key))continue;
+    const value=edits.get(key);
+    if(field.type==="checkbox")field.checked=value;
+    else if(field.multiple)for(const option of field.options)option.selected=value.includes(option.value);
+    else if(field.tagName!=="SELECT" || Array.from(field.options).some(option=>option.value===value)){
+      field.value=value;
+      if(field.tagName==="SELECT")field.dispatchEvent(new Event("change"));
+    }
+  }
+  root.querySelectorAll("details").forEach(el=>{if(open.has(detailKey(el)))el.open=true;});
   clock();
 }
 run(refresh);
