@@ -155,7 +155,7 @@ def snapshot(room, role, pid, lan_url, connected):
             result.update(team=team_state(room,p["team"],pid), draft_score=score(room, team, p["draft"]))
     elif role == "display":
         scenario = room["scenario"]
-        result["map"] = dict(name=scenario["name"], substation=scenario["substation"], sites=[
+        result["map"] = dict(id=scenario["id"], name=scenario["name"], substation=scenario["substation"], sites=[
             {key: site[key] for key in ("id", "name", "x", "y", "terrain", "restriction")}
             for site in scenario["sites"]
         ])
@@ -241,7 +241,9 @@ def make_app(path, password, lan_url="http://localhost:8001"):
         if request.method not in {"GET","HEAD"} and not same_origin(request):
             return JSONResponse({"detail":"Same-origin request required"},403)
         response = await call_next(request)
-        response.headers.update({"Cache-Control":"no-store","X-Content-Type-Options":"nosniff",
+        # Keep shared artwork cached through live renders. Classroom state stays private.
+        cache = "public, max-age=3600" if request.url.path.startswith("/static/maps/") and response.status_code in {200, 304} else "no-store"
+        response.headers.update({"Cache-Control":cache,"X-Content-Type-Options":"nosniff",
                                  "Referrer-Policy":"no-referrer",
                                  "Content-Security-Policy":"default-src 'self'; connect-src 'self' ws: wss:; object-src 'none'; frame-ancestors 'none'"})
         return response
@@ -391,6 +393,13 @@ def make_app(path, password, lan_url="http://localhost:8001"):
         if format=="download":
             return JSONResponse(rows,headers={"Content-Disposition":'attachment; filename="wind-hall.json"'})
         return rows
+
+    @app.delete("/api/hall")
+    def clear_hall(request: Request):
+        authorize(request,"host",None)
+        with store.connection(write=True) as db:
+            deleted = db.execute("DELETE FROM hall").rowcount
+        return {"deleted": deleted}
 
     @app.delete("/api/hall/{entry}")
     def delete_hall(entry: str, request: Request):

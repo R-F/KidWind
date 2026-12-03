@@ -90,6 +90,7 @@ function update(next,resetDraft=false,background=false) {
   const revision=state?.revision;
   const focused=root.contains(document.activeElement) && ["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName);
   const previous=state;
+  if(role==="host" && previous?.pin!==next.pin)preview=undefined;
   state=next;
   if(role==="host" && background && previous?.phase===next.phase){
     const comparable = ({now, ...data}) => JSON.stringify(data);
@@ -157,22 +158,44 @@ function breakdown(s,map) {
 function mapView(map, interactive=true) {
   const svg=(tag,attrs)=>{const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
     Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));return el;};
-  const image=svg("svg",{viewBox:"0 0 580 370",role:interactive?"group":"img","aria-label":map.name+" site map"});
-  const [x,y]=map.substation;
-  for(const site of map.sites)image.append(svg("line",{x1:x,y1:y,x2:site.x,y2:site.y,class:"route"}));
-  image.append(svg("rect",{x:x-6,y:y-6,width:12,height:12,fill:"#183037"}));
+  const terrain=landscapeFor(map);
+  const image=svg("svg",{viewBox:"0 0 580 386",role:interactive?"group":"img","aria-label":map.name+" site map",
+    class:terrain?"site-map illustrated-map":"site-map"});
+  const [x,y]=terrain?.substation||map.substation;
+  if(terrain){
+    image.append(svg("image",{href:"/static/maps/"+map.id+".webp",width:580,height:386,preserveAspectRatio:"none"}));
+    const compass=svg("g",{transform:"translate(550 32)",class:"map-compass","aria-hidden":"true"});
+    const north=svg("text",{y:-8,"text-anchor":"middle"});
+    north.textContent="N";
+    compass.append(north,svg("path",{d:"M0 0 L-5 15 L0 12 L5 15 Z"}));
+    image.append(compass);
+  }else{
+    for(const site of map.sites)image.append(svg("line",{x1:x,y1:y,x2:site.x,y2:site.y,class:"route"}));
+  }
+  const station=svg("g",{transform:"translate("+x+" "+y+")",class:"map-substation","aria-hidden":"true"});
+  const stationLabel=svg("text",{y:19,"text-anchor":"middle",class:"map-label"});
+  stationLabel.textContent="Substation";
+  station.append(svg("rect",{x:-7,y:-7,width:14,height:14,rx:2}),stationLabel);
+  image.append(station);
   for(const site of map.sites){
+    const [siteX,siteY]=terrain?.sites[site.id]||[site.x,site.y];
     const target=interactive?svg("a",{href:"#"+site.id,"aria-label":site.name+(site.restriction?", restricted":"")}):svg("g",{});
-    target.append(svg("circle",{cx:site.x,cy:site.y,r:17,class:site.terrain}));
-    const mark=svg("text",{x:site.x,y:site.y+4,"text-anchor":"middle"});
+    const marker=svg("g",{transform:"translate("+siteX+" "+siteY+")",class:site.restriction?"map-marker restricted":"map-marker"});
+    marker.append(svg("circle",{r:9}));
+    const mark=svg("text",{y:3.3,"text-anchor":"middle",class:"map-number"});
     mark.textContent=site.restriction?"×":site.id.slice(1);
-    const label=svg("text",{x:site.x,y:site.y+30,"text-anchor":"middle"});
+    const label=svg("text",{y:20,"text-anchor":"middle",class:"map-label"});
     label.textContent=site.name;
-    target.append(mark,label);
+    marker.append(mark,label);
+    target.append(marker);
     if(interactive)target.addEventListener("click",e=>{e.preventDefault();document.getElementById(site.id)?.focus();});
     image.append(target);
   }
   return image;
+}
+function mapLegend(map){
+  return "Square: substation · ×: restricted site"+(landscapeFor(map)?
+    " · Illustrated terrain is schematic.":" · Dashed lines: possible connection routes.");
 }
 function planning() {
   const map=state.scenario, team=state.team, canEdit=state.phase==="round" && state.active;
@@ -201,7 +224,7 @@ function planning() {
     });
     return [meta,data,field("Turbines at "+site.name,n),node("div",null,...measures)];
   });
-  return section(map.name,node("p",map.description),mapView(map),node("p","Square: substation. ×: restricted. Select a site to jump to its details."),
+  return section(map.name,node("p",map.description),mapView(map),node("p",mapLegend(map)+" Select a site to jump to its details."),
     node("p",dollars(map.purchase)+" purchase per turbine · "+dollars(map.connection)+" grid fee per turbine · "+dollars(map.transmission)+" per route kilometer"),
     table(["Location","Fictional conditions","Build","Mitigation"],rows),
     scoreView(state.draft_score),breakdown(state.draft_score,map),
@@ -245,6 +268,9 @@ function studentView() {
   }
   if(state.phase==="tutorial")pieces.push(tutorial());
   if(state.phase==="round")pieces.push(planning());
+  if(state.scenario && ["review","checkpoint","final"].includes(state.phase)){
+    pieces.push(section(state.scenario.name,mapView(state.scenario,false),node("p",mapLegend(state.scenario))));
+  }
   if(["round","review","checkpoint","final"].includes(state.phase)){
     pieces.push(section("Official team proposal",scoreView(team.official?.score),breakdown(team.official?.score,state.scenario),
       team.official&&state.phase==="round"&&button("Copy official plan",()=>act("copy",{choice:"official"})),
@@ -294,15 +320,37 @@ function hostSetup(){
 }
 function eventPanel() {
   if(!["round","checkpoint"].includes(state.phase))return null;
-  const options=state.event_library.map(e=>[e.id,e.title]);
-  return details("Global events",form("Preview event",[field("Event",select("event",options)),
-    field("Intentional repeat",input("checkbox","repeat"))],async data=>{
-      preview={data,result:await act("preview",data),revision:state.revision};
-      render();
-    }),preview?.revision===state.revision&&node("div",null,
-      ...preview.result.changes.map(x=>node("p",x.site+": "+x.before+" → "+x.after)),
-      preview.result.uncertain.length>0&&node("p","Feasibility uncertain: "+preview.result.uncertain.join(", ")),
-      button(preview.result.uncertain.length?"Override and apply":"Apply event",()=>act("event",{...preview.data,override:preview.result.uncertain.length>0},"Apply this global event?"))),
+  const picker=select("event",state.event_library.map(e=>[e.id,e.title]),preview?.data.event);
+  const repeat=input("checkbox","repeat","",{checked:!!preview?.data.repeat});
+  const summary=node("div",null);
+  summary.setAttribute("aria-live","polite");
+  function updatePreview(){
+    summary.replaceChildren();
+    if(!preview || picker.value!==preview.data.event || repeat.checked!==preview.data.repeat)return;
+    const {result,data,revision}=preview;
+    const event=state.event_library.find(item=>item.id===data.event);
+    if(!event)return;
+    if(revision!==state.revision){
+      summary.append(node("p","Room conditions changed. Preview "+event.title+" again."));
+      return;
+    }
+    summary.append(node("h3",event.title+" preview"),node("p",event.narrative),
+      ...result.changes.map(x=>node("p",x.site+": "+x.before+" → "+x.after)));
+    if(result.no_effect)summary.append(node("p",result.no_effect));
+    for(const message of result.blockers)summary.append(node("p",message));
+    if(result.uncertain.length)summary.append(node("p","Feasibility uncertain: "+result.uncertain.join(", ")));
+    if(!result.blockers.length)summary.append(button(result.uncertain.length?"Override and apply":"Apply event",
+      ()=>act("event",{...data,override:result.uncertain.length>0},"Apply "+event.title+"?")));
+  }
+  picker.addEventListener("change",updatePreview);
+  repeat.addEventListener("change",updatePreview);
+  updatePreview();
+  return details("Global events",form("Preview event",[field("Event",picker),
+    field("Intentional repeat",repeat)],async data=>{
+      const revision=state.revision;
+      preview={data,result:await act("preview",data),revision};
+      render(true);
+    }),summary,
     ...state.events.map(e=>node("p",null,e.event.title+" · round "+e.round+(e.expires?" · expires entering round "+e.expires:"")+
       (e.reversed?" · reversed":"")," ",!e.reversed&&e.event.field!=="funding"&&button("Reverse",()=>act("reverse",{instance:e.id},"Withdraw this modifier?"),true))));
 }
@@ -397,7 +445,14 @@ function hallPanel() {
       const query=new URLSearchParams(Object.entries(data).filter(([,v])=>v!==""));
       hall={query,rows:await request("/api/hall?"+query)};render();
       [...root.querySelectorAll("details")].find(x=>x.firstChild.textContent==="Hall of Fame").open=true;
-    }),hall&&node("div",null,link("Export JSON","/api/hall?format=download&"+hall.query)," · ",
+    }),button("Clear Hall of Fame",async()=>{
+      if(!confirm("Permanently delete all Hall of Fame records, including records outside the current filters?"))return;
+      const {deleted}=await request("/api/hall","DELETE");
+      if(hall)hall.rows=[];
+      render(true);
+      notice.textContent=deleted===0?"The Hall of Fame is already empty.":
+        "Deleted "+deleted+" Hall of Fame "+(deleted===1?"record.":"records.");
+    },true),hall&&node("div",null,link("Export JSON","/api/hall?format=download&"+hall.query)," · ",
       link("Export CSV","/api/hall?format=csv&"+hall.query),
       table(["Date","Company","Participants","Map","Energy","Actions"],hall.rows.map(r=>[r.date,r.company,r.participants.join(", "),
         r.scenario.name,r.score.net,button("Delete record",async()=>{
@@ -474,7 +529,7 @@ function displayView(){
     round:"Compare costs, wake and site impacts. Discuss and vote on a plan.",review:"Check your ballot. If your company has a runoff, discuss and vote again.",
     checkpoint:"Review the latest conditions before the next round.",final:"Explain your design choices and trade-offs."}[state.phase];
   const map=state.map&&section(state.map.name,mapView(state.map,false),
-    node("p","Square: substation · ×: restricted site · Dashed lines: possible connection routes"));
+    node("p",mapLegend(state.map)));
   if(state.display!=="hearings")result.push(map);
   if(state.display==="news")result.push(bulletin(state.bulletin));
   if(state.display==="challenge")result.push(section("Class challenge",node("p",state.challenge||"Wait for instructions from the host.")));
