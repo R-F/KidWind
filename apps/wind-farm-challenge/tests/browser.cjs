@@ -79,12 +79,15 @@ const assert=require("node:assert/strict");
     assert.equal(landscape.headers()["content-type"],"image/webp");
     assert.equal(await display.locator("#app > section").last().getByRole("heading").textContent(),"Round 1");
 
-    await host.getByText("Browser Breeze · Resolved",{exact:true}).evaluate(summary=>{summary.parentElement.open=true;});
+    await host.getByText("Browser Breeze · Ready",{exact:true}).evaluate(summary=>{summary.parentElement.open=true;});
     await host.getByText("Facilitate a community hearing",{exact:true}).click();
     await host.getByText(/Suggested roles: Farmer/).waitFor();
     await click(host,"Activate hearing");
+    await host.getByText("North Pasture: hearing approval required").first().waitFor();
     await click(host,"Record hearing outcome");
     await host.waitForFunction(()=>state.teams[0].hearings.s01.decision==="approve");
+    await host.getByText("North Pasture: hearing approval required").first().waitFor({state:"detached"});
+    assert.equal(await host.evaluate(()=>state.teams[0].ready),true);
     const hearingForm=host.locator("form").filter({has:host.getByRole("button",{name:"Activate hearing",exact:true})});
     await hearingForm.getByLabel("Site",{exact:true}).selectOption("s07");
     await hearingForm.getByLabel("Optional custom scenario").fill("A class field trip found nesting birds along the canal.");

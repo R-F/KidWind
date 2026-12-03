@@ -79,13 +79,20 @@ def team_state(room, key, pid=None):
     eligible = [p for p,s in choices.items() if s["selectable"]]
     counts = totals(room,key,team["votes"],eligible)
     quorum = len(roster(room,key))
+    official = public_plan(room,team)
+    resolved = team.get("resolved",False)
+    if room["phase"] == "round":
+        ready = quorum > 0 and any(counts.get(key) == quorum and result["valid"]
+                                   for key, result in choices.items())
+    else:
+        ready = bool(resolved and official and official["score"]["valid"])
     names = team["name_runoff"] if team["name_runoff"] is not None else [
         p for p in team["names"] if p in roster(room,key)]
     name_counts = totals(room,key,team["name_votes"],names)
     return dict(id=key, name=team["name"], quorum=quorum, own_vote=team["votes"].get(pid),
                 own_name_vote=team["name_votes"].get(pid),
-                ready=quorum>0 and quorum in counts.values(), resolved=team.get("resolved",False),
-                named=team.get("named",False), runoff=team["runoff"], official=public_plan(room,team),
+                ready=ready, resolved=resolved,
+                named=team.get("named",False), runoff=team["runoff"], official=official,
                 names=[dict(id=p, name=team["names"][p], votes=name_counts[p]) for p in names],
                 proposals=[dict(id=p, plan=team["proposals"][p]["plan"], score=s,
                                 author=room["players"][team["proposals"][p]["author"]]["name"],
