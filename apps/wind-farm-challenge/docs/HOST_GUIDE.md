@@ -5,7 +5,7 @@
 3. Give teams time to explore and discuss. The clock is advisory. Close the round to review votes. Resolve any runoff or explicitly retain a previous plan. Open the checkpoint.
 4. Preview a global event and read its effects aloud. Apply it and choose **News** in projector controls if useful. For a funding opportunity, announce a verbal prompt, hear answers and issue a confirmed award to the selected recipients.
 5. For a community hearing, expand **Facilitate a community hearing** under a team and choose a site. Read the suggested scenario, assign the roles, and use the questions to open discussion. Enter a custom scenario if the class needs a different setup. Select **Hearings** in projector controls to show the newest hearing first, with its illustration and the map. Ask the team to acknowledge the concern, propose a relevant measure, explain its impact and offer a commitment. Record approve, revise or reject for the relevant proposal and site.
-6. Open another round, or end at a checkpoint. Invite presentations on site choice, costs, wake and community trade-offs. Use projector controls to reveal designs only if desired. Finalize to archive winners and clear all active records. The Hall of Fame is host-only.
+6. Open another round, or end at a checkpoint. Invite presentations on site choice, costs, wake and community trade-offs. Use projector controls to reveal designs only if desired. Finalize to archive winners and clear all active records. The Hall of Fame is host-only. For a clean start, choose **Clear Hall of Fame** and confirm. This permanently deletes every archived record, including records outside the current filters.
 
 ## One-hour session
 

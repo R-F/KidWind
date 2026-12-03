@@ -352,7 +352,14 @@ function hallPanel() {
       const query=new URLSearchParams(Object.entries(data).filter(([,v])=>v!==""));
       hall={query,rows:await request("/api/hall?"+query)};render();
       [...root.querySelectorAll("details")].find(x=>x.firstChild.textContent==="Hall of Fame").open=true;
-    }),hall&&node("div",null,link("Export JSON","/api/hall?format=download&"+hall.query)," · ",
+    }),button("Clear Hall of Fame",async()=>{
+      if(!confirm("Permanently delete all Hall of Fame records, including records outside the current filters?"))return;
+      const {deleted}=await request("/api/hall","DELETE");
+      if(hall)hall.rows=[];
+      render(true);
+      notice.textContent=deleted===0?"The Hall of Fame is already empty.":
+        "Deleted "+deleted+" Hall of Fame "+(deleted===1?"record.":"records.");
+    },true),hall&&node("div",null,link("Export JSON","/api/hall?format=download&"+hall.query)," · ",
       link("Export CSV","/api/hall?format=csv&"+hall.query),
       table(["Date","Company","Participants","Map","Energy","Actions"],hall.rows.map(r=>[r.date,r.company,r.participants.join(", "),
         r.scenario.name,r.score.net,button("Delete record",async()=>{

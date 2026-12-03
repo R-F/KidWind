@@ -365,6 +365,13 @@ def make_app(path, password, lan_url="http://localhost:8001"):
             return JSONResponse(rows,headers={"Content-Disposition":'attachment; filename="wind-hall.json"'})
         return rows
 
+    @app.delete("/api/hall")
+    def clear_hall(request: Request):
+        authorize(request,"host",None)
+        with store.connection(write=True) as db:
+            deleted = db.execute("DELETE FROM hall").rowcount
+        return {"deleted": deleted}
+
     @app.delete("/api/hall/{entry}")
     def delete_hall(entry: str, request: Request):
         authorize(request,"host",None)
