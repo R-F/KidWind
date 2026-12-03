@@ -431,12 +431,10 @@ def host(room, action, data):
         require(not (phase == "review" and not team.get("resolved")), "Resolve the team ballot first")
         site = next((s for s in room["scenario"]["sites"] if s["id"] == data.get("site")), None)
         require(site and not site["restriction"], "Choose a developable site")
-        previous = capture_scores(room)
         concern = label(data.get("concern") or site["concern"], 150)
         scenario = label(data["scenario"], 800) if data.get("scenario") else ""
         team["hearings"][site["id"]] = dict(concern=concern, decision="pending",
                                             scenario=scenario, opened_revision=room["revision"] + 1)
-        invalidate(room, previous)
     elif action == "hearing_decision":
         require(phase in {"round","checkpoint","review"} and team, "Choose a team in an active round")
         site = data.get("site")
@@ -446,7 +444,6 @@ def host(room, action, data):
         choice = data.get("choice")
         plan = team["official"] if choice == "official" else plans.get(choice, {}).get("plan")
         require(plan and site in plan, "Choose a proposal that develops this site")
-        previous = capture_scores(room)
         result = score(room, team, plan)
         row = next(row for row in result["sites"] if row["site"]==site)
         team["hearings"][site].update(decision=decision, fingerprint=row["fingerprint"])
@@ -454,7 +451,6 @@ def host(room, action, data):
             result = score(room, team, team["official"])
             if result["valid"]:
                 team["studies"].update(result["new_studies"])
-        invalidate(room, previous)
     elif action == "challenge":
         room["challenge"] = label(data["text"], 350) if data.get("text") else ""
     elif action == "display":

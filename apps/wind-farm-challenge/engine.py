@@ -198,7 +198,10 @@ def score(room, team, plan, scenario=None):
         potential = max(0, min(100, site["approval"] - n * site["sensitivity"] + sum(m["approval"] for m in selected)))
         effective = potential if not hearing or passed else max(0, site["approval"] - n * site["sensitivity"])
         if hearing and not passed:
-            pending.append(f'{site["name"]}: hearing approval required')
+            if hearing.get("decision") == "approve":
+                pending.append(f'{site["name"]}: hearing approval applies to a different design or site conditions')
+            else:
+                pending.append(f'{site["name"]}: hearing approval required')
         if settings["approval"] and potential < site["threshold"]:
             errors.append(f'{site["name"]}: potential community approval below threshold')
         if not settings["approval"] and not hearing and set(selection) - set(site["required"]):

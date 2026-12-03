@@ -12,7 +12,7 @@ Capacity and protected status apply regardless of hearing outcome. Required envi
 
 ## Votes and rounds
 
-Each active member can vote once per ballot and change or withdraw a plan vote. Unanimity marks readiness. A majority is strictly more than half of active members, including disconnected members unless marked inactive. Publishing a materially revised version removes votes for that version's predecessor. At close, if needed, hold a runoff with tied leaders or a sole leader and second tier. A unique positive runoff leader wins. For a tied positive runoff, valid designs rank first by energy and then reserve. An exact tie needs a host choice. With abstentions, unresolved teams can proceed only through explicit host selection or retention of the prior provisional plan. Name votes use a separate runoff and host decision.
+Each active member can vote once per ballot and change or withdraw a plan vote. During planning, a unanimous vote for a valid proposal marks readiness. Hearing decisions preserve votes on the submitted designs. In review and at checkpoints, a resolved and valid official proposal marks readiness. A majority is strictly more than half of active members, including disconnected members unless marked inactive. Publishing a materially revised version removes votes for that version's predecessor. At close, if needed, hold a runoff with tied leaders or a sole leader and second tier. A unique positive runoff leader wins. For a tied positive runoff, valid designs rank first by energy and then reserve. An exact tie needs a host choice. With abstentions, unresolved teams can proceed only through explicit host selection or retention of the prior provisional plan. Name votes use a separate runoff and host decision.
 
 ## Events and ending
 

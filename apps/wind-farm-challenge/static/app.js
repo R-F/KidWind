@@ -250,7 +250,10 @@ function studentView() {
       team.official&&state.phase==="round"&&button("Copy official plan",()=>act("copy",{choice:"official"})),
       state.phase==="final"&&node("p","For your verbal debrief, explain your site choices, spending, wake losses and response to community concerns.")));
     const canVote=state.active&&(state.phase==="round"||state.phase==="review"&&team.runoff&&!team.resolved);
-    pieces.push(section("Team proposals",node("p",team.ready?"Ready by unanimous vote":team.quorum+" active members · discuss the plans before voting"),
+    const readiness=team.ready?(state.phase==="round"?"Ready by unanimous vote":"Official proposal ready"):
+      team.official?.score.pending.length && state.phase!=="round"?"Awaiting hearing approval for the official proposal":
+      state.phase==="round"?team.quorum+" active members · discuss the plans before voting":team.quorum+" active members";
+    pieces.push(section("Team proposals",node("p",readiness),
       table(["Proposal","Energy","Reserve","Votes","Actions"],team.proposals.map(p=>[p.author,p.score.net,dollars(p.score.reserve),p.votes,
         node("div",null,details("Compare",scoreView(p.score),breakdown(p.score,state.scenario)),
           state.phase==="round"&&button("Copy",()=>act("copy",{choice:p.id}),true)," ",
@@ -329,16 +332,42 @@ function hostTeam(t) {
         field("Optional custom scenario",scenario),prompts],x=>act("hearing",{...x,team:t.id},"Activate this hearing?"))));
     }
     const hearings=Object.entries(t.hearings).sort(([,a],[,b])=>(b.opened_revision||0)-(a.opened_revision||0));
-    if(hearings.length)controls.push(details("Activated hearing scenarios",...hearings.map(([id,hearing])=>{
-      const site=state.scenario.sites.find(item=>item.id===id);
-      return node("div",null,node("h3",site.name),node("p",hearing.scenario||hearingTopic(site.terrain).situation));
-    })),form("Record hearing outcome",[
-      field("Site",select("site",hearings.map(([id])=>[id,state.scenario.sites.find(s=>s.id===id).name]))),
-      field("Proposal",select("choice",[["official","Official proposal"],...t.proposals.map(p=>[p.id,p.author])])),
-      field("Outcome",select("decision",[["approve","Approve"],["revise","Revise"],["reject","Reject"]]))],
-      x=>act("hearing_decision",{...x,team:t.id},"Record this outcome?")));
+    if(hearings.length){
+      const sitePicker=select("site",hearings.map(([id])=>[id,state.scenario.sites.find(s=>s.id===id).name]));
+      const proposalPicker=select("choice",[]);
+      proposalPicker.required=true;
+      function updateHearingOptions(){
+        const candidates=[
+          ["official","Official proposal",t.official?.plan],
+          ...t.proposals.map(p=>[p.id,"Published proposal by "+p.author,p.plan])
+        ];
+        const options=new Map();
+        for(const [id,label,plan] of candidates){
+          const site=plan?.[sitePicker.value];
+          if(!site)continue;
+          const design=JSON.stringify([site.count,site.measures]);
+          if(options.has(design))continue;
+          const measures=state.scenario.sites.find(s=>s.id===sitePicker.value).measures;
+          const mitigation=measures.filter(m=>site.measures.includes(m.id)).map(m=>m.name).join(", ");
+          const count=site.count+(site.count===1?" turbine":" turbines");
+          options.set(design,[id,label+" · "+count+(mitigation?" · "+mitigation:"")]);
+        }
+        const choices=[...options.values()];
+        if(choices.length!==1)choices.unshift(["",choices.length?"Choose the design presented":"No proposal develops this site"]);
+        proposalPicker.replaceChildren(...select("choice",choices).options);
+      }
+      sitePicker.addEventListener("change",updateHearingOptions);
+      updateHearingOptions();
+      controls.push(details("Activated hearing scenarios",...hearings.map(([id,hearing])=>{
+        const site=state.scenario.sites.find(item=>item.id===id);
+        return node("div",null,node("h3",site.name),node("p",hearing.scenario||hearingTopic(site.terrain).situation));
+      })),form("Record hearing outcome",[
+        field("Site",sitePicker),field("Proposal",proposalPicker),
+        field("Outcome",select("decision",[["approve","Approve"],["revise","Revise"],["reject","Reject"]]))],
+        x=>act("hearing_decision",{...x,team:t.id},"Record this outcome?")));
+    }
   }
-  return Object.assign(details(t.name+" · "+(t.ready?"Ready":t.resolved?"Resolved":t.quorum+" active"),
+  return Object.assign(details(t.name+" · "+(t.ready?"Ready":t.official?.score.pending.length?"Hearing approval pending":t.resolved?"Resolved":t.quorum+" active"),
     t.runoff&&node("p","Runoff: ask students to discuss and vote again."),
     scoreView(t.official?.score),breakdown(t.official?.score,state.scenario),
     table(["Proposal","Votes","Score and validation"],t.proposals.map(p=>[p.author,p.votes,scoreView(p.score)])),...controls),{id:"host-team-"+t.id});
