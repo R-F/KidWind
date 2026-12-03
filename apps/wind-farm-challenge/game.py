@@ -5,7 +5,7 @@ import secrets
 import time
 import unicodedata
 
-from engine import Event, Scenario, canonical, digest, feasibility, score, world
+from engine import Event, Scenario, canonical, digest, event_targets, feasibility, score, world
 
 PRESETS = {
     "Beginner": dict(approval=False, studies=False, wake=True, event_limit=1),
@@ -260,11 +260,15 @@ def apply_event(room, data, preview=False):
     event = room["event_library"].get(data.get("event"))
     require(event, "Unknown event")
     require(room["phase"] in {"checkpoint", "round"}, "Events require a round or checkpoint")
-    require(len(room["events"]) < 100, "Event history limit reached")
-    require(sum(e["round"] == room["round"] for e in room["events"]) < room["settings"]["event_limit"],
-            "Event limit reached for this round")
-    require(data.get("repeat") or not any(e["event"]["id"] == event["id"] for e in room["events"]),
-            "Select intentional repeat to apply this event again")
+    blockers = []
+    if len(room["events"]) >= 100:
+        blockers.append("Event history limit reached")
+    if sum(e["round"] == room["round"] for e in room["events"]) >= room["settings"]["event_limit"]:
+        blockers.append("Event limit reached for this round")
+    if not data.get("repeat") and any(e["event"]["id"] == event["id"] for e in room["events"]):
+        blockers.append("Select intentional repeat to apply this event again")
+    if blockers and not preview:
+        raise ValueError(blockers[0])
     before = world(room)
     previous = capture_scores(room)
     item = dict(id=token(), event=event, round=room["round"],
@@ -280,11 +284,16 @@ def apply_event(room, data, preview=False):
         field = event["field"]
         changes = [{"site":a["name"], "before":b[field], "after":a[field]}
                    for a,b in zip(after["sites"], before["sites"]) if field in a and a[field]!=b[field]]
-        if field in before:
+        if field in before and before[field] != after[field]:
             changes.append(dict(site="Global", before=before[field], after=after[field]))
         if field == "funding":
             changes.append(dict(site="Award per company", before=0, after=event["value"]))
-        return dict(changes=changes, uncertain=uncertain)
+        no_effect = None
+        if not changes:
+            no_effect = ("No eligible sites on this map match the event’s target (" + event["terrain"] + ")."
+                         if event["terrain"] and not event_targets(before,event)
+                         else "This event leaves the current values unchanged.")
+        return dict(changes=changes, uncertain=uncertain, blockers=blockers, no_effect=no_effect)
     require(not uncertain or data.get("override") is True,
             "Feasibility uncertain for " + ", ".join(uncertain) + ". Explicit override required.")
     room["bulletin"] = event

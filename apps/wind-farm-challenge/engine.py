@@ -124,6 +124,14 @@ def rounded(value):
     return int(Decimal(value).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
+def event_targets(scenario, event):
+    if event["field"] in GLOBAL_FIELDS:
+        return [scenario]
+    tag = event["terrain"]
+    return [site for site in scenario["sites"] if not site["restriction"]
+            and (tag is None or tag == site["terrain"] or tag in site.get("tags", []))]
+
+
 def world(room):
     scenario = deepcopy(room["scenario"])
     for item in room["events"]:
@@ -133,11 +141,7 @@ def world(room):
         field = event["field"]
         if field == "funding":
             continue
-        targets = [scenario] if field in GLOBAL_FIELDS else [
-            site for site in scenario["sites"]
-            if not site["restriction"] and (event["terrain"] is None or event["terrain"] in [site["terrain"], *site.get("tags",[])])
-        ]
-        for target in targets:
+        for target in event_targets(scenario, event):
             old, value = target[field], event["value"]
             if event["op"] == "add":
                 new = old + value

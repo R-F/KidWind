@@ -68,6 +68,20 @@ class RoomTests(TestCase):
             self.act("vote",{"choice":proposal["id"]},client,"student")
         return proposal["id"]
 
+    def test_event_preview_explains_no_targets_and_application_limits(self):
+        self.setup_round()
+        preview = self.act("preview", {"event": "news-08"})
+        self.assertEqual(preview["changes"], [])
+        self.assertIn("marine", preview["no_effect"])
+        self.assertEqual(preview["blockers"], [])
+        self.act("event", {"event": "news-01"})
+        self.assertEqual(len(self.get()["events"]), 1)
+        preview = self.act("preview", {"event": "news-01"})
+        self.assertTrue(preview["changes"])
+        self.assertEqual(len(preview["blockers"]), 2)
+        self.assertEqual(len(self.get()["events"]), 1)
+        self.assertEqual(self.send("event", {"event": "news-02"}, self.host, "host").status_code, 400)
+
     def test_end_to_end_hearing_funding_and_archive(self):
         teams=self.setup_round()
         self.publish(teams["1"],3)
