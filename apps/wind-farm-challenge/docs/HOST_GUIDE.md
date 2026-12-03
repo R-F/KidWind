@@ -7,6 +7,10 @@
 5. For a community hearing, expand **Facilitate a community hearing** under a team and choose a site. Read the suggested scenario, assign the roles, and use the questions to open discussion. Enter a custom scenario if the class needs a different setup. Select **Hearings** in projector controls to show the newest hearing first, with its illustration and the map. Ask the team to acknowledge the concern, propose a relevant measure, explain its impact and offer a commitment. Record approve, revise or reject for the relevant proposal and site.
 6. Open another round, or end at a checkpoint. Invite presentations on site choice, costs, wake and community trade-offs. Use projector controls to reveal designs only if desired. Finalize to archive winners and clear all active records. The Hall of Fame is host-only.
 
+## Teaching with the map
+
+The four factory maps have illustrated terrain on the projector and student screens. Use the fields, roads, shoreline, ridges, or dry washes to discuss how real landscapes affect siting. The illustrations are schematic. Use the student site table for costs and connection distances. Custom scenarios use their configured site coordinates.
+
 ## One-hour session
 
 Allow 8 minutes for join and naming, 5 for practice, 13 for initial planning, 7 for checkpoint and news, 12 for redesign or hearings, 10 for voting and presentations, and 5 for debrief and cleanup. Pause when classroom discussion needs more time.
