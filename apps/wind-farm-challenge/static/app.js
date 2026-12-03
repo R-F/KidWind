@@ -1,0 +1,407 @@
+"use strict";
+const role = location.pathname === "/host" ? "host" : location.pathname === "/display" ? "display" : "student";
+const root = document.querySelector("#app");
+const notice = document.querySelector("#notice");
+document.querySelector("#role").textContent = {host:"Host controls",student:"Student workspace",display:"Classroom display"}[role];
+let state, catalog, connection, reconnectTimer, offset = 0, draft, draftKey, hall, preview;
+let busy = false;
+const dollars = value => new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(value);
+const phaseNames = {idle:"Set up a room",join:"Join the challenge",lobby:"Lobby",naming:"Name your company",tutorial:"Practice round",
+  round:"Design and vote",review:"Review proposals",checkpoint:"Checkpoint",final:"Final debrief",complete:"Results archived"};
+const clone = value => JSON.parse(JSON.stringify(value));
+const node = (tag, value, ...children) => {
+  const el = document.createElement(tag);
+  if (value !== null) el.textContent = value;
+  el.append(...children.flat().filter(x => x !== null && x !== undefined));
+  return el;
+};
+function title(text, sub) {
+  const row = node("div",null,node("h1",text),sub && node("p",sub));
+  row.className="hero";
+  return row;
+}
+function section(text,...children) { return node("section",null,node("h2",text),...children); }
+function details(text,...children) { return node("details",null,node("summary",text),...children); }
+function input(type,name,value="",extra={}) { return Object.assign(node("input",null),{type,name,value,...extra}); }
+function select(name, options) {
+  const el=node("select",null,...options.map(([key,text])=>Object.assign(node("option",text),{value:key})));
+  el.name=name;
+  return el;
+}
+function field(text,el) {return node("label",null,text,el);}
+function button(text,fn,secondary=false) {
+  const el=Object.assign(node("button",text),{type:"button",className:secondary?"secondary":""});
+  el.addEventListener("click",()=>run(fn));
+  return el;
+}
+function form(text,fields,fn) {
+  const el=node("form",null,...fields,Object.assign(node("button",text),{type:"submit"}));
+  el.addEventListener("submit",event=>{
+    event.preventDefault();
+    const data=Object.fromEntries(new FormData(el));
+    el.querySelectorAll("input[type=checkbox]").forEach(item=>{data[item.name]=item.checked;});
+    run(()=>fn(data,el));
+  });
+  return el;
+}
+function link(text,href) {return Object.assign(node("a",text),{href});}
+function table(headers,rows) {
+  const el=node("div",null,node("table",null,node("thead",null,node("tr",null,...headers.map(x=>Object.assign(node("th",x),{scope:"col"})))),
+    node("tbody",null,...rows.map(row=>node("tr",null,...row.map(x=>x instanceof Node?node("td",null,x):node("td",x)))))));
+  el.className="table";
+  return el;
+}
+async function request(path,method="GET",data) {
+  const res=await fetch(path,{method,headers:{"Content-Type":"application/json"},body:data===undefined?undefined:JSON.stringify(data)});
+  const reply=await res.json();
+  if (!res.ok) {
+    if(reply.state) update(reply.state);
+    const error=new Error(reply.detail || "Request failed");
+    error.status=res.status;
+    throw error;
+  }
+  return reply;
+}
+async function run(fn) {
+  if(busy)return;
+  busy=true;
+  notice.textContent="";
+  try {await fn();} catch(error){notice.textContent=error.message;} finally{busy=false;}
+}
+async function act(action,data={},confirmText="") {
+  if(confirmText && !window.confirm(confirmText))return;
+  const cryptoBytes=crypto.getRandomValues(new Uint8Array(18));
+  const id=Array.from(cryptoBytes,n=>n.toString(16).padStart(2,"0")).join("");
+  const reply=await request("/api/action/"+role,"POST",{action,data,id,revision:state.revision});
+  if(reply.state)update(reply.state,action==="copy");
+  return reply;
+}
+function update(next,resetDraft=false) {
+  if(next.now) offset=next.now-Date.now()/1000;
+  const key=[next.identity,next.team?.id,next.round].join("/");
+  if(resetDraft || key!==draftKey || !draft) {draft=clone(next.draft||{});draftKey=key;}
+  const revision=state?.revision;
+  const focused=root.contains(document.activeElement) && ["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName);
+  state=next;
+  if (focused && revision===next.revision && !resetDraft) return;
+  if(focused && !resetDraft && !busy) {
+    root.addEventListener("focusout",()=>setTimeout(()=>{if(!root.contains(document.activeElement))render();},0),{once:true});
+    return;
+  }
+  render();
+}
+function connect() {
+  if(connection && connection.readyState<=1)return;
+  const scheme=location.protocol==="https:"?"wss:":"ws:";
+  connection=new WebSocket(scheme+"//"+location.host+"/ws/"+role);
+  connection.onmessage=event=>update(JSON.parse(event.data));
+  connection.onclose=()=>{
+    clearTimeout(reconnectTimer);
+    if (state?.phase==="join" || state?.phase==="login") return;
+    reconnectTimer=setTimeout(async()=>{
+      try { await refresh(); } catch { connect(); }
+    },1300);
+  };
+}
+async function refresh() {
+  try {
+    const next=await request("/api/state/"+role);
+    if(role==="host" && !catalog) catalog=await request("/api/catalog");
+    update(next);
+    if(next.phase!=="join")connect();
+  } catch(error) {
+    if(role==="host" && error.status===401){update({phase:"login"});return;}
+    throw error;
+  }
+}
+function clock() {
+  const value=state?.deadline ? state.deadline-(Date.now()/1000+offset) : state?.remaining;
+  document.querySelector("#timer").textContent=(state?.phase==="round" || state?.phase==="review") && value!=null
+    ? [Math.floor(Math.max(0,Math.ceil(value))/60),String(Math.max(0,Math.ceil(value))%60).padStart(2,"0")].join(":")
+      +(state.deadline?"":" · paused") : "";
+}
+setInterval(clock,300);
+function scoreView(s) {
+  if(!s)return node("p","No official proposal yet.");
+  const stats=node("div",null,...Object.entries({"Turbines":s.count,"Gross points":s.gross,"Wake loss":s.loss,
+    "Net points":s.net,"Available funds":dollars(s.funds),"Plan cost":dollars(s.cost),"Sunk costs":dollars(s.sunk),
+    "Pending study costs":dollars(Object.values(s.new_studies).reduce((a,b)=>a+b,0)),"Reserve":dollars(s.reserve)})
+    .map(([key,value])=>node("div",null,node("strong",value),key)));
+  stats.className="stats";
+  return node("div",null,stats,...s.errors.concat(s.pending).map(x=>Object.assign(node("p",x),{className:"warning"})));
+}
+function breakdown(s,map) {
+  if(!s?.sites.length || !map)return null;
+  return details("Site breakdown",table(["Site","Purchase","Installation","Interconnection","Route","Mitigation","Gross / net","Potential / effective approval"],
+    s.sites.map(row=>[map.sites.find(x=>x.id===row.site)?.name||row.site,...Object.values(row.parts).map(dollars),
+      row.gross+" / "+row.net,row.potential+" / "+row.effective])));
+}
+function mapView(map) {
+  const svg=(tag,attrs)=>{const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));return el;};
+  const image=svg("svg",{viewBox:"0 0 580 370",role:"group","aria-label":map.name+" site map"});
+  const [x,y]=map.substation;
+  for(const site of map.sites)image.append(svg("line",{x1:x,y1:y,x2:site.x,y2:site.y,class:"route"}));
+  image.append(svg("rect",{x:x-6,y:y-6,width:12,height:12,fill:"#183037"}));
+  for(const site of map.sites){
+    const target=svg("a",{href:"#"+site.id,"aria-label":site.name+(site.restriction?", restricted":"")});
+    target.append(svg("circle",{cx:site.x,cy:site.y,r:17,class:site.terrain}));
+    const mark=svg("text",{x:site.x,y:site.y+4,"text-anchor":"middle"});
+    mark.textContent=site.restriction?"×":site.id.slice(1);
+    const label=svg("text",{x:site.x,y:site.y+30,"text-anchor":"middle"});
+    label.textContent=site.name;
+    target.append(mark,label);
+    target.addEventListener("click",e=>{e.preventDefault();document.getElementById(site.id)?.focus();});
+    image.append(target);
+  }
+  return image;
+}
+function planning() {
+  const map=state.scenario, team=state.team, canEdit=state.phase==="round" && state.active;
+  function entry(site) {
+    return draft[site.id] ||= {count:0,measures:[]};
+  }
+  const rows=map.sites.map(site=>{
+    const meta=node("div",null,Object.assign(node("strong",site.name),{id:site.id,tabIndex:-1}),
+      node("div",site.terrain+" · "+site.distance+" km · capacity "+site.capacity),
+      node("div",site.restriction||site.concern));
+    const data=node("div",null,node("div",dollars(site.install)+" installation · "+site.energy+" points each"),
+      node("div","Wake sensitivity "+site.wake+"% · approval "+site.approval+" − "+site.sensitivity+" per turbine · threshold "+site.threshold));
+    const n=input("number",site.id,draft[site.id]?.count||0,{min:0,max:100,step:1,disabled:!canEdit||!!site.restriction});
+    n.addEventListener("input",()=>{entry(site).count=Number(n.value);});
+    const measures=site.measures.map(m=>{
+      const required=site.required.includes(m.id), hearing=!!team.hearings[site.id];
+      const check=input("checkbox",m.id,"",{checked:draft[site.id]?.measures.includes(m.id)||false,
+        disabled:!canEdit||(!required&&!state.settings.approval&&!hearing)});
+      check.addEventListener("change",()=>{
+        const set=new Set(entry(site).measures);
+        if(check.checked)set.add(m.id);else set.delete(m.id);
+        entry(site).measures=[...set];
+      });
+      return field(m.name+" · "+dollars(m.cost)+" · +"+m.approval+(required?" · required":"")+
+        (m.study&&state.settings.studies?" · nonrefundable study":""),check);
+    });
+    return [meta,data,field("Turbines at "+site.name,n),node("div",null,...measures)];
+  });
+  return section(map.name,node("p",map.description),mapView(map),node("p","Square: substation. ×: restricted. Select a site to jump to its details."),
+    node("p",dollars(map.purchase)+" purchase per turbine · "+dollars(map.connection)+" grid fee per turbine · "+dollars(map.transmission)+" per route kilometer"),
+    table(["Location","Fictional conditions","Build","Mitigation"],rows),
+    scoreView(state.draft_score),breakdown(state.draft_score,map),
+    canEdit&&node("div",null,button("Save draft and calculate",()=>act("draft",{plan:draft})),
+      " ",button("Publish proposal",()=>act("publish",{plan:draft}),true)));
+}
+function tutorial() {
+  return section("Practice with a separate budget",node("p","Imagine a site with a $150,000 turbine, $25,000 installation, $15,000 connection per turbine and a 3 km route at $25,000/km."),
+    details("Try the cost for three turbines",node("p","Three turbines cost $570,000 and share one $75,000 route. Total cost is $645,000.")),
+    details("Try the wake calculation",node("p","At 100 points per turbine and 10% wake sensitivity, three turbines produce 290 net points. The first two produce 100 each and the third produces 90.")),
+    node("p","Talk through the trade-offs with your team. Wait for the host to open the first scored round."));
+}
+function bulletin(event) {
+  if(!event)return null;
+  return section(event.title,node("p",event.narrative),event.field&&node("p",
+    [event.field,{add:"add",mul:"multiply by",set:"set to"}[event.op],event.value+(event.op==="mul"?"%":""),
+      event.terrain||"all applicable locations",event.duration?event.duration+" round(s)":"cumulative"].join(" · ")));
+}
+function ranking(rows,winners) {
+  if(!rows)return null;
+  return section(winners?"Final results":"Standings",winners?.length===0&&node("p","No team has an eligible winning proposal. The host can reopen the round."),
+    table(["Company","Energy points","Reserve","Status"],rows.map(r=>[r.name,r.net,dollars(r.reserve),
+      winners?.includes(r.team)?"Winner":r.status])));
+}
+function studentView() {
+  if(state.phase==="join")return [title(state.finished?"The game has finished":"Join the challenge"),
+    section("Join your classroom",
+      form("Join",[field("Name or nickname",input("text","name","",{required:true,maxLength:32})),
+        field("Room PIN",input("text","pin","",{required:true,inputMode:"numeric",pattern:"[0-9]{6}"}))],joinRoom),
+      details("Recover your identity",form("Recover",[field("Code from your host",input("text","recovery","",{required:true}))],joinRoom)))];
+  const team=state.team;
+  const pieces=[title(team?.name||phaseNames[state.phase],state.identity+" · "+phaseNames[state.phase]+" · Round "+state.round),
+    bulletin(state.bulletin),state.challenge&&section("Investor or knowledge challenge",node("p",state.challenge)),
+    ranking(state.results||state.standings,state.winners)];
+  if(!team)return pieces.concat(section("Waiting for team assignment",node("p","Stay on this page until the host places you on a team.")));
+  if(!state.active)pieces.push(section("Membership paused",node("p","Ask the host to restore your attendance.")));
+  if(state.phase==="naming"){
+    pieces.push(section("Company names",team.named?node("p","Name confirmed: "+team.name):
+      form("Suggest a name",[field("Company name",input("text","name","",{required:true,maxLength:38}))],x=>act("name",x)),
+      table(["Name","Votes","Ballot"],team.names.map(n=>[n.name,n.votes,button(team.own_name_vote===n.id?"Selected":"Vote",()=>act("name_vote",{choice:n.id}))]))));
+  }
+  if(state.phase==="tutorial")pieces.push(tutorial());
+  if(state.phase==="round")pieces.push(planning());
+  if(["round","review","checkpoint","final"].includes(state.phase)){
+    pieces.push(section("Official team proposal",scoreView(team.official?.score),breakdown(team.official?.score,state.scenario),
+      team.official&&state.phase==="round"&&button("Copy official plan",()=>act("copy",{choice:"official"})),
+      state.phase==="final"&&node("p","For your verbal debrief, explain your site choices, spending, wake losses and response to community concerns.")));
+    const canVote=state.active&&(state.phase==="round"||state.phase==="review"&&team.runoff&&!team.resolved);
+    pieces.push(section("Team proposals",node("p",team.ready?"Ready by unanimous vote":team.quorum+" active members · discuss the plans before voting"),
+      table(["Proposal","Energy","Reserve","Votes","Actions"],team.proposals.map(p=>[p.author,p.score.net,dollars(p.score.reserve),p.votes,
+        node("div",null,details("Compare",scoreView(p.score),breakdown(p.score,state.scenario)),
+          state.phase==="round"&&button("Copy",()=>act("copy",{choice:p.id}),true)," ",
+          canVote&&p.score.selectable&&(!team.runoff||team.runoff.includes(p.id))&&
+            button(team.own_vote===p.id?"Selected":"Vote",()=>act("vote",{choice:p.id}))) ])),
+      canVote&&team.own_vote&&button("Withdraw my vote",()=>act("vote",{choice:null}),true)));
+    pieces.push(details("Hearings and funding",
+      ...Object.entries(team.hearings).map(([id,h])=>node("p",state.scenario.sites.find(s=>s.id===id).name+" · "+h.concern+" · "+h.decision)),
+      ...team.awards.map(a=>node("p",dollars(a.amount)+" · "+a.reason))));
+  }
+  return pieces;
+}
+async function joinRoom(data) {
+  const reply=await request("/api/join","POST",data);
+  update(reply,true);
+  connect();
+}
+function hostSetup(){
+  const maps=catalog.maps;
+  const map=select("scenario",maps.map(x=>[x.id,x.name+" v"+x.version]));
+  const budget=input("number","budget",maps[0].budget,{required:true,min:1,max:100000000});
+  map.addEventListener("change",()=>{budget.value=maps.find(x=>x.id===map.value).budget;});
+  const preset=select("difficulty",Object.keys(catalog.presets).map(x=>[x,x]));
+  const overrides=Object.assign(node("textarea",""),{name:"settings",placeholder:'{"studies": true, "event_limit": 2}'});
+  return section("Create a room",form("Create room",[field("Map",map),field("Difficulty",preset),field("Starting budget",budget),
+    field("Teams",input("number","team_count",2,{min:1,max:12,required:true})),
+    field("Round seconds",input("number","seconds",300,{min:0,max:7200,required:true})),
+    field("Optional class label",input("text","class_label","",{maxLength:60})),
+    field("Optional mechanic overrides (JSON)",overrides)],x=>act("create",{...x,budget:Number(x.budget),team_count:Number(x.team_count),
+      seconds:Number(x.seconds),settings:x.settings.trim()?JSON.parse(x.settings):{}})));
+}
+function eventPanel() {
+  if(!["round","checkpoint"].includes(state.phase))return null;
+  const options=state.event_library.map(e=>[e.id,e.title]);
+  return details("Global events",form("Preview event",[field("Event",select("event",options)),
+    field("Intentional repeat",input("checkbox","repeat"))],async data=>{
+      preview={data,result:await act("preview",data),revision:state.revision};
+      render();
+    }),preview?.revision===state.revision&&node("div",null,
+      ...preview.result.changes.map(x=>node("p",x.site+": "+x.before+" → "+x.after)),
+      preview.result.uncertain.length>0&&node("p","Feasibility uncertain: "+preview.result.uncertain.join(", ")),
+      button(preview.result.uncertain.length?"Override and apply":"Apply event",()=>act("event",{...preview.data,override:preview.result.uncertain.length>0},"Apply this global event?"))),
+    ...state.events.map(e=>node("p",null,e.event.title+" · round "+e.round+(e.expires?" · expires entering round "+e.expires:"")+
+      (e.reversed?" · reversed":"")," ",!e.reversed&&e.event.field!=="funding"&&button("Reverse",()=>act("reverse",{instance:e.id},"Withdraw this modifier?"),true))));
+}
+function hostTeam(t) {
+  const phase=state.phase;
+  const controls=[];
+  if(phase==="naming"&&!t.named)controls.push(form("Resolve name",[
+    field("Host tie selection",select("choice",[["","Apply ballot result"],...t.names.map(n=>[n.id,n.name+" ("+n.votes+")"])])),
+    field("Fallback when no candidates",input("text","name"))],x=>act("resolve_name",{...x,team:t.id})));
+  if(phase==="review"&&!t.resolved)controls.push(form("Resolve ballot",[
+    field("Host selection when needed",select("choice",[["","Apply ballot result"],...t.proposals.filter(p=>!t.runoff||t.runoff.includes(p.id)).map(p=>[p.id,p.author]) ])),
+    field("Retain previous plan provisionally",input("checkbox","provisional"))],
+    x=>act("resolve",{...x,team:t.id},"Confirm this team resolution?")));
+  if(["round","checkpoint","review"].includes(phase)){
+    controls.push(form("Activate hearing",[
+      field("Site",select("site",state.scenario.sites.filter(s=>!s.restriction).map(s=>[s.id,s.name]))),
+      field("Optional concern",input("text","concern"))],x=>act("hearing",{...x,team:t.id},"Activate this hearing?")));
+    if(Object.keys(t.hearings).length)controls.push(form("Record hearing outcome",[
+      field("Site",select("site",Object.keys(t.hearings).map(id=>[id,state.scenario.sites.find(s=>s.id===id).name]))),
+      field("Proposal",select("choice",[["official","Official proposal"],...t.proposals.map(p=>[p.id,p.author])])),
+      field("Outcome",select("decision",[["approve","Approve"],["revise","Revise"],["reject","Reject"]]))],
+      x=>act("hearing_decision",{...x,team:t.id},"Record this outcome?")));
+  }
+  return details(t.name+" · "+(t.ready?"Ready":t.resolved?"Resolved":t.quorum+" active"),
+    t.runoff&&node("p","Runoff: ask students to discuss and vote again."),
+    scoreView(t.official?.score),breakdown(t.official?.score,state.scenario),
+    table(["Proposal","Votes","Score and validation"],t.proposals.map(p=>[p.author,p.votes,scoreView(p.score)])),...controls);
+}
+function hallPanel() {
+  const filters=[field("Map ID",input("text","map_id")),field("Difficulty",select("difficulty",[["","Any"],...Object.keys(catalog.presets).map(p=>[p,p])])),
+    field("Starting budget",input("number","budget")),field("Added funds",input("number","funding")),
+    field("From",input("date","since")),field("Through",input("date","until"))];
+  return details("Hall of Fame",node("p","Free Play records reflect different maps, events and funding conditions."),
+    form("Load winning records",filters,async data=>{
+      const query=new URLSearchParams(Object.entries(data).filter(([,v])=>v!==""));
+      hall={query,rows:await request("/api/hall?"+query)};render();
+      [...root.querySelectorAll("details")].find(x=>x.firstChild.textContent==="Hall of Fame").open=true;
+    }),hall&&node("div",null,link("Export JSON","/api/hall?format=download&"+hall.query)," · ",
+      link("Export CSV","/api/hall?format=csv&"+hall.query),
+      table(["Date","Company","Participants","Map","Energy","Actions"],hall.rows.map(r=>[r.date,r.company,r.participants.join(", "),
+        r.scenario.name,r.score.net,button("Delete record",async()=>{
+          if(!confirm("Permanently delete this winning record?"))return;
+          await request("/api/hall/"+r.id,"DELETE");hall.rows=hall.rows.filter(x=>x.id!==r.id);render();
+          [...root.querySelectorAll("details")].find(x=>x.firstChild.textContent==="Hall of Fame").open=true;
+        },true)]))));
+}
+function editors(){
+  function editor(title,rows,action){
+    const choices=select("source",rows.map(r=>[r.id,r.name||r.title]));
+    const area=Object.assign(node("textarea",JSON.stringify(rows[0],null,2)),{name:"json",required:true});
+    choices.addEventListener("change",()=>{area.value=JSON.stringify(rows.find(x=>x.id===choices.value),null,2);});
+    return details(title,node("p","Choose a source and use a custom ID to save a reusable variant. Active rooms keep their snapshots."),
+      form("Validate and save",[field("Source",choices),field("Editable JSON",area)],async x=>{
+        const item=await act(action,JSON.parse(x.json));catalog=await request("/api/catalog");
+        notice.textContent="Saved "+(item.name||item.title);render();
+      }));
+  }
+  return details("Scenario and event editors",editor("Map and financial values",catalog.maps,"save_scenario"),
+    editor("Event fields and modifiers",catalog.events,"save_event"));
+}
+function hostView(){
+  if(state.phase==="login")return [title("Host sign-in"),section("Host password",form("Sign in",[
+    field("Password",input("password","password","",{required:true,autocomplete:"current-password"}))],async data=>{
+      await request("/api/login","POST",data);await refresh();
+    }))];
+  if(state.phase==="idle"||state.phase==="complete")return [title(phaseNames[state.phase]),ranking(state.results,state.winners),hostSetup(),hallPanel(),editors()];
+  const phase=state.phase;
+  const primary=[];
+  const command=(text,action,data={},confirmation="")=>button(text,()=>act(action,data,confirmation));
+  if(phase==="lobby")primary.push(form("Confirm attendance and assign / reshuffle",[
+    field("Team count",input("number","count",state.team_count,{required:true,min:1,max:12}))],
+    x=>act("assign",{count:Number(x.count)},"Assign active students to teams?")),command("Open naming","naming"));
+  if(phase==="naming")primary.push(command("Start tutorial","tutorial"));
+  if(phase==="tutorial")primary.push(command("Open round / skip practice","open"));
+  if(phase==="round")primary.push(command(state.deadline?"Pause timer":"Resume timer",state.deadline?"pause":"resume"),
+    command("Close round","close",{},"Freeze ordinary proposal edits and review the ballots?"));
+  if(["round","review"].includes(phase))primary.push(form("Extend timer",[
+    field("Extra seconds",input("number","seconds",60,{min:1,max:7200,required:true}))],x=>act("extend",{seconds:Number(x.seconds)})));
+  if(phase==="review")primary.push(command("Open checkpoint","checkpoint"));
+  if(phase==="checkpoint")primary.push(command("Open next round","open"),command("End game","end",{},"Evaluate final official proposals?"));
+  if(["review","checkpoint","final"].includes(phase))primary.push(command("Reopen round","reopen",{},"Clear round votes and reopen planning?"));
+  if(phase==="final"&&state.winners.length)primary.push(command("Archive winners and purge room","finalize",{},"Permanently remove active identities, votes and losing plans after debrief?"));
+  const attendance=details("Attendance and recovery",table(["Student","Team","Status","Actions"],state.players.map(p=>[
+    p.name,p.team||"Unassigned",(p.connected?"Connected":"Disconnected")+(p.active?"":" · inactive"),
+    node("div",null,command(p.active?"Mark absent":"Restore attendance","active",{player:p.id,active:!p.active}),
+      " ",button("Issue recovery code",async()=>{
+        const reply=await act("recover",{player:p.id},"Replace this student's existing recovery credential?");
+        if(reply)window.prompt("Share privately with "+p.name,reply.recovery);
+      },true),
+      phase==="lobby"&&state.teams.length>0&&form("Move",[field("Move to",select("team",state.teams.map(t=>[t.id,t.name])))],
+        x=>act("move",{...x,player:p.id}))) ])));
+  return [title(phaseNames[phase],"Round "+state.round+" · "+state.scenario.name+" · "+state.difficulty),
+    section("Classroom connection",node("p",null,link(state.url,state.url)," · PIN ",node("strong",state.pin)," · ",link("Open projector view","/display")),
+      node("p",state.readiness.ready+" of "+state.readiness.total+" teams ready"),node("div",null,...primary)),
+    ranking(state.results||state.standings,state.winners),bulletin(state.bulletin),attendance,
+    ...state.teams.map(hostTeam),eventPanel(),
+    details("Projector controls",form("Update projector",[field("Content",select("view",["overview","news","hearings","challenge","standings","results"].map(x=>[x,x]))),
+      field("Reveal standings",input("checkbox","standings","",{checked:!!state.standings})),
+      field("Reveal designs during final debrief",input("checkbox","designs","",{checked:!!state.designs}))],x=>act("display",x))),
+    ["round","review","checkpoint"].includes(phase)&&details("Funding and challenges",
+      form("Announce challenge",[field("Verbal pitch or question",input("text","text",state.challenge,{maxLength:350}))],x=>act("challenge",x)),
+      form("Issue funding",[field("Recipients (select one or more)",Object.assign(select("teams",state.teams.map(t=>[t.id,t.name])),{multiple:true,required:true})),
+        field("Amount",input("number","amount","",{required:true,min:1,max:100000000})),
+        field("Reason",input("text","reason","",{required:true,maxLength:150}))],
+        (x,el)=>act("fund",{amount:Number(x.amount),reason:x.reason,teams:new FormData(el).getAll("teams")},"Issue this funding?"))),
+    hallPanel(),editors(),details("Room maintenance",command("Delete abandoned room","delete_room",{},"Permanently delete this active room?"))];
+}
+function displayView(){
+  const result=[title(state.phase==="idle"?"Waiting for the host":phaseNames[state.phase],
+    state.pin?"Join at "+state.url+" · PIN "+state.pin:null)];
+  if(state.readiness)result.push(section("Round "+state.round,node("p",state.readiness.ready+" of "+state.readiness.total+" teams ready")));
+  if(state.display==="news")result.push(bulletin(state.bulletin));
+  if(state.display==="challenge")result.push(section("Class challenge",node("p",state.challenge||"Wait for instructions from the host.")));
+  if(state.display==="hearings")result.push(section("Community hearings",...(state.hearings||[]).map(h=>node("p",h.team+" · "+h.site+" · "+h.concern+" · "+h.options.join(", ")))));
+  if(state.phase==="tutorial")result.push(tutorial());
+  result.push(ranking(state.results||state.standings,state.winners));
+  if(state.designs)result.push(...state.designs.map(x=>section(x.name,scoreView(x.official?.score),
+    ...Object.entries(x.official?.plan||{}).map(([id,p])=>node("p",id+" · "+p.count+" turbines · "+p.measures.join(", "))))));
+  return result;
+}
+function render(){
+  if(!state)return;
+  const open=[...root.querySelectorAll("details[open]")].map(x=>x.firstChild.textContent);
+  root.className=role;
+  const items=role==="host"?hostView():role==="display"?displayView():studentView();
+  root.replaceChildren(...items.filter(Boolean));
+  root.querySelectorAll("details").forEach(el=>{if(open.includes(el.firstChild.textContent))el.open=true;});
+  clock();
+}
+run(refresh);
