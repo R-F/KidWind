@@ -65,12 +65,50 @@ const assert=require("node:assert/strict");
     await display.goto(url+"/display");
     await heading(display,"Steel shortage");
     assert.equal(await display.getByText("Browser Fixture").count(),0);
+    await display.getByRole("img",{name:"Agricultural Valley site map"}).waitFor();
+    assert.equal(await display.locator("#app > section").last().getByRole("heading").textContent(),"Round 1");
+
+    await host.getByText("Browser Breeze · Resolved",{exact:true}).evaluate(summary=>{summary.parentElement.open=true;});
+    await host.getByText("Facilitate a community hearing",{exact:true}).click();
+    await host.getByText(/Suggested roles: Farmer/).waitFor();
+    await click(host,"Activate hearing");
+    await click(host,"Record hearing outcome");
+    await host.waitForFunction(()=>state.teams[0].hearings.s01.decision==="approve");
+    const hearingForm=host.locator("form").filter({has:host.getByRole("button",{name:"Activate hearing",exact:true})});
+    await hearingForm.getByLabel("Site",{exact:true}).selectOption("s07");
+    await hearingForm.getByLabel("Optional custom scenario").fill("A class field trip found nesting birds along the canal.");
+    await click(host,"Activate hearing");
+    await host.waitForFunction(()=>state.teams[0].hearings.s07?.decision==="pending");
+
+    const content=host.getByLabel("Content",{exact:true});
+    await content.selectOption("hearings");
+    await content.focus();
+    const current=(await (await host.request.get(url+"/api/state/host")).json()).revision;
+    const change=await host.request.post(url+"/api/action/host",{
+      headers:{origin:url},
+      data:{action:"challenge",data:{text:"New live classroom prompt"},revision:current,id:"browser-live-update-01"}
+    });
+    assert.equal(change.status(),200);
+    await host.waitForFunction(revision=>state.revision>revision,current);
+    assert.equal(await content.inputValue(),"hearings");
+    await host.locator("header").click();
+    await host.getByLabel("Verbal pitch or question").waitFor({state:"attached"});
+    await host.waitForFunction(()=>document.querySelector('input[name="text"]').value==="New live classroom prompt");
+    assert.equal(await content.inputValue(),"hearings");
+    await click(host,"Update projector");
+    const hearingCards=display.getByRole("article");
+    await hearingCards.nth(1).waitFor();
+    assert.match(await hearingCards.first().getByRole("heading",{level:3}).textContent(),/Canal Crossing/);
+    assert.match(await hearingCards.first().textContent(),/class field trip found nesting birds/);
+    assert.equal(await hearingCards.first().locator("figcaption").textContent(),"Wildlife habitat");
+    assert.equal(await hearingCards.nth(1).locator("figcaption").textContent(),"Farm access");
+
     await click(host,"End game");
     await heading(display,"Final results");
     await click(host,"Archive winners and purge room");
     await heading(host,"Results archived");
     assert.deepEqual(errors,[]);
-    console.log("Chromium 1366×768 student: join, naming, tutorial, keyboard map, draft refresh, vote, event, projector, archive PASS");
+    console.log("Chromium 1366×768 student: join, naming, tutorial, keyboard map, draft refresh, vote, event, projector map and round footer, hearing prompts and ordering, live dropdown stability, archive PASS");
   } finally {
     await browser.close();
   }

@@ -127,11 +127,22 @@ def snapshot(room, role, pid, lan_url, connected):
         if p["team"]:
             team = room["teams"][p["team"]]
             result.update(team=team_state(room,p["team"],pid), draft_score=score(room, team, p["draft"]))
-    elif room["display"] == "hearings":
-        result["hearings"] = [dict(team=t["name"], site=s["name"], concern=t["hearings"][s["id"]]["concern"],
-                                   options=[m["name"] for m in s["measures"]])
-                              for t in room["teams"].values() for s in room["scenario"]["sites"]
-                              if s["id"] in t["hearings"]]
+    elif role == "display":
+        scenario = room["scenario"]
+        result["map"] = dict(name=scenario["name"], substation=scenario["substation"], sites=[
+            {key: site[key] for key in ("id", "name", "x", "y", "terrain", "restriction")}
+            for site in scenario["sites"]
+        ])
+        if room["display"] == "hearings":
+            sites = {site["id"]: site for site in scenario["sites"]}
+            hearings = [
+                dict(team=team["name"], site=sites[key]["name"], terrain=sites[key]["terrain"],
+                     concern=hearing["concern"], scenario=hearing.get("scenario", ""),
+                     decision=hearing["decision"], opened_revision=hearing.get("opened_revision", 0),
+                     options=[measure["name"] for measure in sites[key]["measures"]])
+                for team in room["teams"].values() for key, hearing in team["hearings"].items()
+            ]
+            result["hearings"] = sorted(hearings, key=lambda hearing: hearing["opened_revision"], reverse=True)
     return result
 
 

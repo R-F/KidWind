@@ -433,7 +433,9 @@ def host(room, action, data):
         require(site and not site["restriction"], "Choose a developable site")
         previous = capture_scores(room)
         concern = label(data.get("concern") or site["concern"], 150)
-        team["hearings"][site["id"]] = dict(concern=concern, decision="pending")
+        scenario = label(data["scenario"], 800) if data.get("scenario") else ""
+        team["hearings"][site["id"]] = dict(concern=concern, decision="pending",
+                                            scenario=scenario, opened_revision=room["revision"] + 1)
         invalidate(room, previous)
     elif action == "hearing_decision":
         require(phase in {"round","checkpoint","review"} and team, "Choose a team in an active round")

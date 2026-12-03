@@ -26,3 +26,16 @@ svg .coastal,svg .marine{fill:#6eb5ca} svg .ridge,svg .forest{fill:#9cb1a0} svg 
 svg .protected{fill:#d4a7ab} svg circle{fill:#f7e6ab;stroke:#193a3b;stroke-width:1.5}
 svg text{font:bold 11px system-ui;fill:#10292d} svg .route{stroke:#6a8180;stroke-dasharray:3 4}
 .display h1{font-size:clamp(2.6rem,9vw,6rem)} .display p{font-size:clamp(1.1rem,3vw,2rem)}
+.hearing-card{display:grid;grid-template-columns:minmax(7rem,10rem) 1fr;align-items:start;gap:1rem;padding-block:1rem}
+.hearing-card+.hearing-card{border-top:1px solid var(--line)}
+.hearing-card figure{margin:0;text-align:center}
+.hearing-icon{display:grid;place-items:center;min-height:5.5rem;border-radius:12px;background:var(--paper);font-size:3.5rem}
+.hearing-card figcaption{font-weight:700;margin-top:.35rem}
+.display .hearing-card p,.display .hearing-card li{font-size:clamp(1rem,2vw,1.35rem)}
+.hearing-card h4{margin:.6rem 0}
+.round-status{border-top:4px solid var(--sea)}
+#round-timer{font-weight:800;font-variant-numeric:tabular-nums}
+#round-timer:empty{display:none}
+@media(max-width:520px){.hearing-card{grid-template-columns:1fr}.hearing-card figure{max-width:10rem}}
+.hearing-display{display:grid;align-items:start;gap:1rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:900px){.hearing-display{display:flex;flex-direction:column-reverse;gap:0}.hearing-display>section{width:100%}}
