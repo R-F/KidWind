@@ -81,7 +81,7 @@ const assert=require("node:assert/strict");
     await hearingForm.getByLabel("Site",{exact:true}).selectOption("s07");
     await hearingForm.getByLabel("Optional custom scenario").fill("A class field trip found nesting birds along the canal.");
     await click(host,"Activate hearing");
-    await host.waitForFunction(()=>state.teams[0].hearings.s07?.decision==="pending");
+    await host.waitForFunction(()=>!!state.hearings.s07);
 
     const content=host.getByLabel("Content",{exact:true});
     await content.selectOption("hearings");

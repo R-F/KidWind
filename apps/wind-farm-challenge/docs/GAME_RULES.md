@@ -8,7 +8,7 @@ The first two turbines generate their full base points. For turbine index i, mul
 
 ## Community
 
-Capacity and protected status apply regardless of hearing outcome. Required environmental measures must be selected. Potential support is initial approval less per-turbine sensitivity plus selected effects, clamped to 0–100. Pending hearings suppress mitigation effects on that site. Numeric thresholds apply in Standard and Advanced. A provisional hearing candidate must meet all other requirements and have sufficient potential approval. A hearing decision applies to the same site conditions, count, measures and concern. Nonrefundable studies are reusable for the same site, measure and turbine count in the active game. Confirming a valid official proposal charges each key once.
+Capacity and protected status apply regardless of hearing outcome. Required environmental measures must be selected. Potential support is initial approval less per-turbine sensitivity plus selected effects, clamped to 0–100. Pending hearings suppress mitigation effects on that site. Numeric thresholds apply in Standard and Advanced. A provisional hearing candidate must meet all other requirements and have sufficient potential approval. An activated hearing applies to every team design using the site. A hearing decision applies to that team and the same site conditions, count, measures and concern. Nonrefundable studies are reusable for the same site, measure and turbine count in the active game. Confirming a valid official proposal charges each key once.
 
 ## Votes and rounds
 

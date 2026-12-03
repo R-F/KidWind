@@ -266,7 +266,9 @@ function studentView() {
       ...state.events.map(e=>node("p",e.event.title+" · round "+e.round+
         (e.reversed?" · reversed":e.expires?" · expires entering round "+e.expires:" · cumulative")))));
     pieces.push(details("Hearings and funding",
-      ...Object.entries(team.hearings).map(([id,h])=>node("p",state.scenario.sites.find(s=>s.id===id).name+" · "+h.concern+" · "+h.decision)),
+      ...Object.entries(team.hearings).filter(([id])=>draft[id]?.count || team.official?.plan[id] ||
+        team.proposals.some(proposal=>proposal.own && proposal.plan[id]))
+        .map(([id,h])=>node("p",state.scenario.sites.find(s=>s.id===id).name+" · "+h.concern)),
       ...team.awards.map(a=>node("p",dollars(a.amount)+" · "+a.reason))));
   }
   return pieces;
@@ -304,6 +306,35 @@ function eventPanel() {
     ...state.events.map(e=>node("p",null,e.event.title+" · round "+e.round+(e.expires?" · expires entering round "+e.expires:"")+
       (e.reversed?" · reversed":"")," ",!e.reversed&&e.event.field!=="funding"&&button("Reverse",()=>act("reverse",{instance:e.id},"Withdraw this modifier?"),true))));
 }
+function roomHearings(){
+  if(!["round","checkpoint","review"].includes(state.phase))return null;
+  const sites=state.scenario.sites.filter(site=>!site.restriction);
+  if(!sites.length)return null;
+  const sitePicker=select("site",sites.map(site=>[site.id,site.name]));
+  const scenario=Object.assign(node("textarea",""),{name:"scenario",maxLength:800,rows:3});
+  const prompts=node("div",null);
+  function updatePrompts(){
+    const site=sites.find(item=>item.id===sitePicker.value);
+    const topic=hearingTopic(site.terrain);
+    prompts.replaceChildren(node("p",topic.situation),node("p","Suggested roles: "+topic.roles),
+      node("ul",null,...topic.questions.map(question=>node("li",question))));
+  }
+  sitePicker.addEventListener("change",updatePrompts);
+  updatePrompts();
+  const active=Object.entries(state.hearings).sort(([,a],[,b])=>b.opened_revision-a.opened_revision);
+  return details("Facilitate a community hearing",
+    node("p","Activate once for everyone. Only designs using the site need approval, and each team receives its own outcome."),
+    form("Activate hearing",[
+      field("Site",sitePicker),field("Optional concern",input("text","concern","",{maxLength:150})),
+      field("Optional custom scenario",scenario),prompts
+    ],data=>act("hearing",data,state.hearings[data.site]?
+      "Replace the hearing at this site for all teams? Previous outcomes will reset.":
+      "Activate this site hearing for all teams using the site?")),
+    active.length>0 && details("Active site hearings",...active.map(([id,hearing])=>{
+      const site=sites.find(item=>item.id===id);
+      return node("div",null,node("h3",site.name),node("p",hearing.scenario||hearingTopic(site.terrain).situation));
+    })));
+}
 function hostTeam(t) {
   const phase=state.phase;
   const controls=[];
@@ -315,23 +346,8 @@ function hostTeam(t) {
     field("Retain previous plan provisionally",input("checkbox","provisional"))],
     x=>act("resolve",{...x,team:t.id},"Confirm this team resolution?")));
   if(["round","checkpoint","review"].includes(phase)){
-    const sites=state.scenario.sites.filter(s=>!s.restriction);
-    if(sites.length){
-      const sitePicker=select("site",sites.map(s=>[s.id,s.name]));
-      const scenario=Object.assign(node("textarea",""),{name:"scenario",maxLength:800,rows:3});
-      const prompts=node("div",null);
-      function updatePrompts(){
-        const topic=hearingTopic(sites.find(site=>site.id===sitePicker.value).terrain);
-        prompts.replaceChildren(node("p",topic.situation),node("p","Suggested roles: "+topic.roles),
-          node("ul",null,...topic.questions.map(question=>node("li",question))));
-      }
-      sitePicker.addEventListener("change",updatePrompts);
-      updatePrompts();
-      controls.push(details("Facilitate a community hearing",form("Activate hearing",[
-        field("Site",sitePicker),field("Optional concern",input("text","concern","",{maxLength:150})),
-        field("Optional custom scenario",scenario),prompts],x=>act("hearing",{...x,team:t.id},"Activate this hearing?"))));
-    }
-    const hearings=Object.entries(t.hearings).sort(([,a],[,b])=>(b.opened_revision||0)-(a.opened_revision||0));
+    const hearings=Object.entries(t.hearings).filter(([id])=>t.official?.plan[id] ||
+      t.proposals.some(proposal=>proposal.plan[id])).sort(([,a],[,b])=>(b.opened_revision||0)-(a.opened_revision||0));
     if(hearings.length){
       const sitePicker=select("site",hearings.map(([id])=>[id,state.scenario.sites.find(s=>s.id===id).name]));
       const proposalPicker=select("choice",[]);
@@ -439,7 +455,7 @@ function hostView(){
     section("Classroom connection",node("p",null,link(state.url,state.url)," · PIN ",node("strong",state.pin)," · ",link("Open projector view","/display")),
       node("p",state.readiness.ready+" of "+state.readiness.total+" teams ready"),node("div",null,...primary)),
     ranking(state.results||state.standings,state.winners),bulletin(state.bulletin),attendance,
-    ...state.teams.map(hostTeam),eventPanel(),
+    roomHearings(),...state.teams.map(hostTeam),eventPanel(),
     details("Projector controls",form("Update projector",[field("Content",select("view",["overview","news","hearings","challenge","standings","results"].map(x=>[x,x]),state.display)),
       field("Reveal standings",input("checkbox","standings","",{checked:!!state.standings})),
       field("Reveal designs during final debrief",input("checkbox","designs","",{checked:!!state.designs}))],x=>act("display",x))),
@@ -480,7 +496,8 @@ function hearingCard(hearing){
   graphic.setAttribute("aria-hidden","true");
   const figure=node("figure",null,graphic,node("figcaption",topic.caption));
   return Object.assign(node("article",null,figure,node("div",null,
-    node("h3",hearing.team+" · "+hearing.site),node("p",hearing.concern+" · "+hearing.decision),
+    node("h3",hearing.site),node("p",hearing.concern),
+    node("p",hearing.teams.length?"Using this site: "+hearing.teams.join(", "):"Applies to any team that builds here."),
     node("p",hearing.scenario||topic.situation),node("h4","Questions for the company"),
     node("ul",null,...topic.questions.map(question=>node("li",question))),
     hearing.options.length>0&&node("p","Available mitigation: "+hearing.options.join(" · ")))),
