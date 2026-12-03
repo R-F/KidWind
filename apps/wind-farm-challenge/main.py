@@ -21,7 +21,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
-from engine import Event, Scenario, digest, factory, score, world
+from engine import hearing_for, Event, Scenario, digest, factory, score, world
 from game import (PRESETS, apply_event, create, host, join, player_id, proposal_choices,
                   require, roster, standings, student, token, totals)
 
@@ -56,7 +56,26 @@ class Store:
     @staticmethod
     def load(db):
         row = db.execute("SELECT body FROM room WHERE id=1").fetchone()
-        return json.loads(row[0]) if row else None
+        if not row:
+            return None
+        room = json.loads(row[0])
+        if "hearings" not in room:
+            shared = room["hearings"] = {}
+            for team in room["teams"].values():
+                for site, legacy in team["hearings"].items():
+                    revision = legacy.get("opened_revision", 0)
+                    if site not in shared or revision > shared[site]["opened_revision"]:
+                        shared[site] = dict(concern=legacy["concern"], scenario=legacy.get("scenario", ""),
+                                            opened_revision=revision)
+            for team in room["teams"].values():
+                team["hearings"] = {
+                    site: dict(decision=legacy["decision"], fingerprint=legacy.get("fingerprint"),
+                               opened_revision=shared[site]["opened_revision"])
+                    for site, legacy in team["hearings"].items()
+                    if legacy["concern"] == shared[site]["concern"]
+                    and legacy.get("scenario", "") == shared[site]["scenario"]
+                }
+        return room
 
     @staticmethod
     def save(db, room):
@@ -98,7 +117,7 @@ def team_state(room, key, pid=None):
                                 author=room["players"][team["proposals"][p]["author"]]["name"],
                                 own=team["proposals"][p]["author"]==pid, votes=counts.get(p,0))
                            for p,s in choices.items()],
-                awards=team["awards"], hearings=team["hearings"])
+                awards=team["awards"], hearings={site: hearing_for(room,team,site) for site in room["hearings"]})
 
 
 def snapshot(room, role, pid, lan_url, connected):
@@ -127,7 +146,7 @@ def snapshot(room, role, pid, lan_url, connected):
                                     connected=k in connected) for k,p in room["players"].items()],
                       teams=[team_state(room,k) for k in room["teams"]],
                       team_count=room["team_count"], event_library=list(room["event_library"].values()),
-                      class_label=room["class_label"])
+                      class_label=room["class_label"], hearings=room["hearings"])
     elif role == "student" and pid:
         p = room["players"][pid]
         result.update(identity=p["name"], active=p["active"], draft=p["draft"])
@@ -143,11 +162,12 @@ def snapshot(room, role, pid, lan_url, connected):
         if room["display"] == "hearings":
             sites = {site["id"]: site for site in scenario["sites"]}
             hearings = [
-                dict(team=team["name"], site=sites[key]["name"], terrain=sites[key]["terrain"],
-                     concern=hearing["concern"], scenario=hearing.get("scenario", ""),
-                     decision=hearing["decision"], opened_revision=hearing.get("opened_revision", 0),
+                dict(site=sites[key]["name"], terrain=sites[key]["terrain"],
+                     concern=hearing["concern"], scenario=hearing["scenario"],
+                     opened_revision=hearing["opened_revision"],
+                     teams=[team["name"] for team in room["teams"].values() if key in (team["official"] or {})],
                      options=[measure["name"] for measure in sites[key]["measures"]])
-                for team in room["teams"].values() for key, hearing in team["hearings"].items()
+                for key, hearing in room["hearings"].items()
             ]
             result["hearings"] = sorted(hearings, key=lambda hearing: hearing["opened_revision"], reverse=True)
     return result

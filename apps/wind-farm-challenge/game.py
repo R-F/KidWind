@@ -5,7 +5,7 @@ import secrets
 import time
 import unicodedata
 
-from engine import Event, Scenario, canonical, digest, event_targets, feasibility, score, world
+from engine import hearing_for, Event, Scenario, canonical, digest, feasibility, score, world
 
 PRESETS = {
     "Beginner": dict(approval=False, studies=False, wake=True, event_limit=1),
@@ -54,7 +54,7 @@ def create(data, scenarios, events):
                 class_label=label(data["class_label"]) if data.get("class_label") else "",
                 team_count=integer(data.get("team_count", 2), 1, 12),
                 seconds=integer(data.get("seconds", 300), 0, 7200),
-                remaining=0, deadline=None, round=0, players={}, teams={}, events=[],
+                remaining=0, deadline=None, round=0, players={}, teams={}, events=[], hearings={},
                 show_standings=False, show_designs=False, bulletin=None, challenge="", conditions={},
                 display="overview", results=[], receipts={})
 
@@ -333,7 +333,8 @@ def archive(room):
              participants=[p["name"] for p in room["players"].values() if p["team"] == key],
              class_label=room["class_label"], scenario=room["scenario"], difficulty=room["difficulty"],
              settings=room["settings"], budget=room["budget"], awards=team["awards"],
-             events=room["events"], world=world(room), plan=team["official"], hearings=team["hearings"],
+             events=room["events"], world=world(room), plan=team["official"], hearings={site: hearing_for(room,team,site) for site in team["official"]
+                       if hearing_for(room,team,site)},
              score=score(room, team, team["official"]))
         for key,team in room["teams"].items() if key in winners
     ]
@@ -436,26 +437,26 @@ def host(room, action, data):
         for k in set(recipients):
             room["teams"][k]["awards"].append(award)
     elif action == "hearing":
-        require(phase in {"round","checkpoint","review"} and team, "Choose a team in an active round")
-        require(not (phase == "review" and not team.get("resolved")), "Resolve the team ballot first")
+        require(phase in {"round","checkpoint","review"}, "Activate a hearing during an active round")
         site = next((s for s in room["scenario"]["sites"] if s["id"] == data.get("site")), None)
         require(site and not site["restriction"], "Choose a developable site")
         concern = label(data.get("concern") or site["concern"], 150)
         scenario = label(data["scenario"], 800) if data.get("scenario") else ""
-        team["hearings"][site["id"]] = dict(concern=concern, decision="pending",
-                                            scenario=scenario, opened_revision=room["revision"] + 1)
+        room["hearings"][site["id"]] = dict(concern=concern, scenario=scenario,
+                                            opened_revision=room["revision"] + 1)
     elif action == "hearing_decision":
         require(phase in {"round","checkpoint","review"} and team, "Choose a team in an active round")
         site = data.get("site")
         decision = data.get("decision")
-        require(site in team["hearings"] and decision in {"approve","revise","reject"}, "Select a hearing and outcome")
+        require(site in room["hearings"] and decision in {"approve","revise","reject"}, "Select a hearing and outcome")
         plans = team["proposals"]
         choice = data.get("choice")
         plan = team["official"] if choice == "official" else plans.get(choice, {}).get("plan")
         require(plan and site in plan, "Choose a proposal that develops this site")
         result = score(room, team, plan)
         row = next(row for row in result["sites"] if row["site"]==site)
-        team["hearings"][site].update(decision=decision, fingerprint=row["fingerprint"])
+        team["hearings"][site] = dict(decision=decision, fingerprint=row["fingerprint"],
+                                     opened_revision=room["hearings"][site]["opened_revision"])
         if team["official"]:
             result = score(room, team, team["official"])
             if result["valid"]:

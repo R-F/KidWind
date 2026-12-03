@@ -176,6 +176,16 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
 
 
+def hearing_for(room, team, site):
+    shared = room.get("hearings", {}).get(site)
+    outcome = team["hearings"].get(site)
+    if not shared:
+        return outcome
+    if outcome and outcome.get("opened_revision") == shared["opened_revision"]:
+        return shared | outcome
+    return shared | {"decision": "pending"}
+
+
 def score(room, team, plan, scenario=None):
     scenario = scenario or world(room)
     settings = room["settings"]
@@ -190,7 +200,7 @@ def score(room, team, plan, scenario=None):
         n = plan[key]["count"]
         selection = plan[key]["measures"]
         selected = [m for m in site["measures"] if m["id"] in selection]
-        hearing = team["hearings"].get(key)
+        hearing = hearing_for(room, team, key)
         relevant = {key:site[key] for key in ("id","capacity","approval","threshold","sensitivity","required")}
         fingerprint = digest([relevant, n, selected, hearing and hearing["concern"],
                               room.get("conditions",{}).get(key,0)])
