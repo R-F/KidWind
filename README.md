@@ -10,6 +10,7 @@ KidWind classroom tools for wind farm planning, timed wager games, diagnostic qu
 | [Wind Blade Designer](apps/wind-blade-designer/README.md) | Adjust a symmetric blade in a live preview, compare theoretical performance across blade counts, and export a full-scale SVG. | Run `python apps/wind-blade-designer/main.py` with Tkinter installed. |
 | [KidWind Joule Meter](apps/kidwind-joule-meter/README.md) | An Arduino creates its own Wi-Fi network and serves a voltage display and 30-second energy measurement. | Upload the sketch to an Arduino UNO R4 WiFi, then join `KidWind_JouleMeter`. |
 | [Wireless Scope](apps/wireless-scope/README.md) | An Arduino joins an existing Wi-Fi network and serves a live voltage graph and 30-second energy capture with adjustable load resistance. | Configure Wi-Fi, upload the sketch, and open the IP shown in Serial Monitor. |
+| [Visual Tachometer & Energy Estimator](apps/visual-tachometer/README.md) | Live camera rotor RPM and estimated generator power and energy, with manual mode and CSV export. | Open the app in Acode or serve its folder on localhost/HTTPS. |
 
 ## Python setup
 
@@ -34,6 +35,6 @@ For the classroom web apps, give students the host computer's LAN IP and the app
 
 ## RPM and source history
 
-The supplied archive contained no standalone RPM calculator. The Blade Designer estimates RPM from wind speed, rotor radius, and target tip-speed ratio. The Arduino sketches measure voltage and energy.
+The original supplied archive contained no standalone RPM calculator. The new Visual Tachometer PWA measures rotor speed optically and estimates generator output. The Blade Designer estimates RPM from wind speed, rotor radius, and target tip-speed ratio. The Arduino sketches measure voltage and energy.
 
 See the [migration report](docs/migration-report.md) for version selections and recovery paths, and the [validation report](docs/validation-report.md) for test results and hardware checks.

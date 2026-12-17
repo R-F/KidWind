@@ -1,0 +1,133 @@
+"use strict";
+const $=id=>document.getElementById(id), M=Model, video=$("video"), canvas=$("preview"), ctx=canvas.getContext("2d",{willReadFrequently:true});
+let mode="",stream=null,token=0,center=null,marker=null,target=0,previous=null,history=[],lastFrame=null,fps=0,lastSample=null,test=null,rows=[],lastValidAt=0,live=null,clock=0;
+const configIDs=["ratio","load","limit","warmup","duration","radius","wind","k","resistance","defaults","tolerance","recal","camera","manual"];
+const n=id=>$(id).valueAsNumber, now=()=>performance.now()/1000;
+function settings(){const out={};for(const id of ["ratio","load","limit","warmup","duration","radius","wind","k","resistance"]){if(!$(id).checkValidity()||!Number.isFinite(n(id)))throw Error("Check "+id+" setting.");out[id]=n(id);}return out;}
+function status(s){$("status").textContent=s;}
+function show(id,value,digits=0){$(id).textContent=Number.isFinite(value)?value.toFixed(digits):"—";}
+function resetTrack(){previous=null;history=[];lastFrame=null;fps=0;live=null;lastSample=null;show("fps",NaN);}
+function calibration(){center=null;marker=null;resetTrack();status("Tap hub center while the rotor is stopped.");}
+function stopCamera(){token++;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;resetTrack();$("view").hidden=true;}
+function switchMode(next){if(test)return;stopCamera();mode=next;$("manualPanel").hidden=next!=="manual";if(next==="manual"){status("Manual mode · enter a rotor RPM.");}else if(next===""){status("Camera stopped.");}clearMetrics();}
+function clearMetrics(){for(const id of ["rpm","gen","power","volts","amps","voc","tip","tsr"])show(id,NaN);$("direction").textContent="—";}
+async function startCamera(){
+ if(test)return;switchMode("camera");const ticket=token;
+ if(!navigator.mediaDevices?.getUserMedia){status("Camera unavailable. Use HTTPS or localhost in Chrome, or manual mode.");return;}
+ try{
+ const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:640},height:{ideal:480},frameRate:{ideal:60}}});
+ if(ticket!==token){s.getTracks().forEach(t=>t.stop());return;}stream=s;video.srcObject=s;await video.play();
+ if(ticket!==token)return;
+ $("view").hidden=false;calibration();loop(ticket);
+ }catch(e){if(ticket===token){stopCamera();status("Camera error: "+e.message+". Try Chrome on localhost/HTTPS, allow permission, or manual mode.");}}
+}
+function loop(ticket){
+ if(ticket!==token||!stream)return;
+ const callback=(t,meta)=>{if(ticket!==token||!stream)return;try{const mt=meta?.mediaTime??video.currentTime;if(video.readyState>=2&&mt!==lastFrame)frame(mt,t/1000);}catch(e){status("Camera processing error: "+e.message);resetTrack();}loop(ticket);};
+ if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(callback);else requestAnimationFrame(t=>callback(t,null));
+}
+function frame(mt,t){
+ if(!video.videoWidth||!video.videoHeight)return;
+ const w=Math.min(640,video.videoWidth),h=Math.round(w*video.videoHeight/video.videoWidth);
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;center=null;marker=null;resetTrack();}
+ if(lastFrame!==null&&mt>lastFrame){const f=1/(mt-lastFrame);fps=fps?fps*.8+f*.2:f;}lastFrame=mt;show("fps",fps,1);
+ ctx.drawImage(video,0,0,w,h);
+ if(!center||!marker)return drawOverlay(null);
+ const data=ctx.getImageData(0,0,w,h).data, hit=M.detect(data,w,h,center,marker.radius,target,n("tolerance"));
+ drawOverlay(hit);
+ let sample=null, cfg;try{cfg=test?.cfg||settings();}catch(e){status(e.message);previous=null;return;}
+ if(hit&&previous){
+ const dt=mt-previous.mt, speed=M.speed(previous.angle,hit.angle,dt,cfg.limit);
+ if(speed!==null){
+ history.push(speed);if(history.length>5)history.shift();
+ const smooth=history.reduce((a,b)=>a+b,0)/history.length;
+ sample={rpm:Math.abs(smooth),signed:smooth,rawRPM:Math.abs(speed),t,valid:true};
+ }else{history=[];}
+ }else history=[];
+ previous=hit?{angle:hit.angle,mt}:null;
+ if(sample){status("Tracking marker · "+(Math.abs(sample.signed)<2?"stationary":sample.signed>0?"clockwise":"counterclockwise")+" (viewed from camera)");consume(sample);}
+ else{status(hit?"Acquiring / sampling limit reached. Reduce speed or increase actual FPS.":"Marker lost — check lighting, framing and calibration.");consume({t,valid:false});}
+}
+function drawOverlay(hit){
+ if(!center)return;ctx.save();ctx.strokeStyle="#78e0b2";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(center.x-10,center.y);ctx.lineTo(center.x+10,center.y);ctx.moveTo(center.x,center.y-10);ctx.lineTo(center.x,center.y+10);ctx.stroke();
+ if(marker){ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(center.x,center.y,marker.radius,0,2*Math.PI);ctx.stroke();ctx.setLineDash([]);}
+ if(hit){ctx.strokeStyle="#fff";ctx.beginPath();ctx.arc(hit.x,hit.y,8,0,2*Math.PI);ctx.stroke();ctx.beginPath();ctx.moveTo(center.x,center.y);ctx.lineTo(hit.x,hit.y);ctx.stroke();}ctx.restore();
+}
+canvas.addEventListener("click",e=>{
+ if(test||mode!=="camera"||!stream)return;
+ const r=canvas.getBoundingClientRect(),x=Math.round((e.clientX-r.left)*canvas.width/r.width),y=Math.round((e.clientY-r.top)*canvas.height/r.height);
+ if(!center){center={x,y};status("Tap the center of the colored marker while stopped.");return;}
+ if(marker)return;
+ const radius=Math.hypot(x-center.x,y-center.y);if(radius<15){status("Marker too close to hub. Choose a point farther out.");return;}
+ ctx.drawImage(video,0,0,canvas.width,canvas.height);
+ const p=ctx.getImageData(Math.min(canvas.width-1,Math.max(0,x)),Math.min(canvas.height-1,Math.max(0,y)),1,1).data;
+ const hsv=M.hue(p[0],p[1],p[2]);if(hsv[1]<.45||hsv[2]<.23){status("Choose a bright saturated marker (red or another distinct color).");return;}
+ target=hsv[0];marker={radius};resetTrack();status("Calibrated. Start turbine when safe.");
+});
+function consume(s){
+ if(!Number.isFinite(s.t))return;let cfg;
+ try{cfg=test?.cfg||settings();}catch(e){clearMetrics();$("warning").textContent=e.message;return;}
+ if(s.valid){
+ const e=M.electrical(s.rawRPM??s.rpm,cfg.ratio,cfg.load,cfg.k,cfg.resistance),display=M.electrical(s.rpm,cfg.ratio,cfg.load,cfg.k,cfg.resistance);
+ Object.assign(s,e);s.rpmForEnergy=s.rawRPM??s.rpm;lastValidAt=now();live=s;
+ show("rpm",s.rpm,1);show("gen",display.generatorRPM);show("power",display.power,3);show("volts",display.voltage,2);show("amps",display.current*1000,1);show("voc",display.openVoltage,2);
+ $("direction").textContent=mode==="manual"?"manual":Math.abs(s.signed)<2?"stationary":s.signed>0?"CW":"CCW";
+ const tip=2*Math.PI*cfg.radius/100*s.rpm/60;show("tip",cfg.radius>0?tip:NaN,2);show("tsr",cfg.radius>0&&cfg.wind>0?tip/cfg.wind:NaN,2);
+ }else{live=null;clearMetrics();}
+ const warnings=[];if(s.extrapolated)warnings.push("Generator > 2,000 RPM: extrapolated model, not a verified safe speed.");
+ if(mode==="camera"&&fps&&cfg.limit>=fps*15)warnings.push("Low sampling margin: aim for ≥4 frames/revolution at the expected maximum. Aliasing can occur even with a visible marker.");
+ if(!s.valid)warnings.push("No valid RPM — excluded from energy.");
+ $("warning").textContent=warnings.join("\n");
+ if(test){
+ const q=test;
+ if(lastSample){const z=M.integrate(lastSample,s,q.start,q.finish);q.energy+=z.energy;q.covered+=z.covered;q.rpmSeconds+=z.rpmSeconds;q.extrapolated=q.extrapolated||z.extrapolated;}
+ if(s.t>=q.start&&s.t<=q.finish){
+ if(s.valid)q.peak=Math.max(q.peak,s.rpm);
+ rows.push({t:s.t-q.start,valid:s.valid,rpm:s.rpm,rawRPM:s.rawRPM??s.rpm,generatorRPM:s.generatorRPM,voltage:s.voltage,current:s.current,power:s.power,energy:q.energy,extrapolated:!!s.extrapolated});
+ }
+ }lastSample=s;
+}
+function lock(on){for(const id of configIDs)$(id).disabled=on;$("start").disabled=on;$("end").disabled=!on;$("stopCamera").disabled=on;}
+function startTest(){
+ if(test)return;let cfg;try{cfg=settings();}catch(e){status(e.message);return;}
+ if(mode!=="manual"&&(!stream||!marker)){status("Start camera and calibrate first, or choose manual mode.");return;}
+ if(mode==="manual"&&(!Number.isFinite(n("manualRPM"))||!$("manualRPM").checkValidity())){status("Enter valid manual RPM.");return;}
+ const t=now();test={cfg,mode,start:t+cfg.warmup,finish:t+cfg.warmup+cfg.duration,energy:0,covered:0,rpmSeconds:0,peak:0,extrapolated:false};rows=[];lastSample=null;$("summary").textContent="";$("export").disabled=true;lock(true);renderTest(t);
+}
+let completed=null;
+function finishTest(t=now()){
+ if(!test)return;const q=test;const elapsed=Math.max(0,Math.min(t,q.finish)-q.start);completed={...q,elapsed,rows:rows.slice()};test=null;lock(false);$("export").disabled=false;
+ $("phase").textContent=elapsed>=q.cfg.duration-.01?"Test complete":"Test ended early";
+ $("summary").textContent=(q.covered<elapsed-.1?"Incomplete tracking: energy is for covered intervals only. ":"")+(q.extrapolated?"Generator model extrapolated beyond 2,000 RPM. ":"")+(q.mode==="manual"?"Manual simulation. ":"")+"No missing intervals were filled.";
+ renderStats(completed,elapsed);
+}
+function renderStats(q,elapsed){
+ show("energy",q.energy,2);$("coverage").textContent=elapsed>0?Math.min(100,100*q.covered/elapsed).toFixed(1)+"%":"—";show("average",q.covered?q.rpmSeconds/q.covered:NaN,1);show("peak",q.covered?q.peak:NaN,1);plot(q.cfg.duration);
+}
+function renderTest(t){
+ if(!test)return;const q=test,elapsed=Math.max(0,Math.min(t,q.finish)-q.start);
+ $("phase").textContent=t<q.start?"Warm-up: "+Math.ceil(q.start-t)+" s":"Capture: "+elapsed.toFixed(1)+" / "+q.cfg.duration+" s";
+ $("progress").value=elapsed/q.cfg.duration;renderStats(q,elapsed);
+ if(t>=q.finish)finishTest(t);
+}
+function plot(duration){
+ const c=$("plot"),p=c.getContext("2d"),w=c.width,h=c.height,left=50,top=15,bottom=h-28,right=w-12;
+ p.clearRect(0,0,w,h);p.fillStyle="#adc4d0";p.font="13px system-ui";const max=Math.max(100,...rows.map(r=>r.valid?r.rpm:0));
+ p.strokeStyle="#365265";for(let i=0;i<=4;i++){let y=bottom-(bottom-top)*i/4;p.beginPath();p.moveTo(left,y);p.lineTo(right,y);p.stroke();p.fillText(Math.round(max*i/4),6,y+4);}
+ p.fillText("0 s",left,bottom+19);p.fillText(duration+" s",right-45,bottom+19);p.strokeStyle="#78e0b2";p.lineWidth=2;p.beginPath();let prev=null;
+ for(const r of rows){if(!r.valid){prev=null;continue;}const x=left+(right-left)*r.t/duration,y=bottom-(bottom-top)*r.rpm/max;if(prev&&r.t-prev.t<.35)p.lineTo(x,y);else p.moveTo(x,y);prev=r;}p.stroke();
+}
+function exportCSV(){
+ if(!completed)return;const q=completed, cfg=q.cfg;
+ const keys=["t","valid","rpm","rawRPM","generatorRPM","voltage","current","power","energy","extrapolated"];
+ const csv=["# KidWind Visual Tachometer v0.1.0","# mode="+q.mode+",ratio="+cfg.ratio+",load_ohm="+cfg.load+",k="+cfg.k+",internal_ohm="+cfg.resistance+",capture_s="+q.elapsed+",covered_s="+q.covered+",estimated_energy_j="+q.energy,
+ "elapsed_s,valid,display_rotor_rpm,raw_rotor_rpm,generator_rpm,loaded_v,current_a,power_w,energy_j,extrapolated",...q.rows.map(r=>keys.map(k=>typeof r[k]==="number"?r[k].toFixed(6):r[k]??"").join(","))].join("\n");
+ const url=URL.createObjectURL(new Blob([csv],{type:"text/csv"})),a=document.createElement("a");a.href=url;a.download="kidwind-tachometer-"+new Date().toISOString().replace(/[:.]/g,"-")+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$("camera").onclick=startCamera;$("manual").onclick=()=>switchMode("manual");$("stopCamera").onclick=()=>switchMode("");$("recal").onclick=calibration;$("start").onclick=startTest;$("end").onclick=()=>finishTest();$("export").onclick=exportCSV;
+$("defaults").onclick=()=>{$("k").value=M.K;$("resistance").value=M.R;};
+$("k").value=M.K;$("resistance").value=M.R;
+setInterval(()=>{const t=now();if(mode==="manual"){const r=n("manualRPM");consume({t,rpm:r,signed:r,valid:Number.isFinite(r)&&$("manualRPM").checkValidity()});}else if(mode==="camera"&&t-lastValidAt>.5&&live){consume({t,valid:false});}if(test)renderTest(t);},100);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){previous=null;history=[];lastSample=null;live=null;clearMetrics();}});
+window.addEventListener("pagehide",()=>{if(stream)stream.getTracks().forEach(t=>t.stop());});
+if("serviceWorker" in navigator&&window.isSecureContext){navigator.serviceWorker.register("./sw.js").then(()=>$("pwa").textContent="Offline app cache registered. Install from Chrome menu if available.").catch(e=>$("pwa").textContent="Offline cache unavailable: "+e.message);}else $("pwa").textContent="For camera and offline install, open via localhost or HTTPS in a supported browser.";
