@@ -50,9 +50,19 @@ const Model = (function buildModel(){
     return s>=.14&&v>=.08&&Math.abs((h-target.hue+540)%360-180)<=tolerance
       &&Math.abs(s-target.s)<=satWindow&&Math.abs(v-target.v)<=valueWindow;
   }
+  function blurredMatch(r,g,b,h,s,v,target,tolerance){
+    if(!target?.background||!target.rgb||s<.16||v<.12)return false;
+    const bg=target.background,fg=target.rgb;
+    const dr=fg[0]-bg[0],dg=fg[1]-bg[1],db=fg[2]-bg[2],length=dr*dr+dg*dg+db*db;
+    if(length<900)return false;
+    const t=((r-bg[0])*dr+(g-bg[1])*dg+(b-bg[2])*db)/length;
+    if(t<.32||t>1.25)return false;
+    const mix=Math.min(1,t),residual=Math.hypot(r-bg[0]-mix*dr,g-bg[1]-mix*dg,b-bg[2]-mix*db);
+    return residual<=24&&Math.abs((h-target.hue+540)%360-180)<=Math.min(45,tolerance+12);
+  }
   // Connected components retain separate objects even when several share a hue.
   // Downsample the mask to reduce per-frame work on mobile devices.
-  function blobs(data,w,h,center,radius,target,tolerance,roi=null){
+  function blobs(data,w,h,center,radius,target,tolerance,roi=null,allowBlur=false){
     const stride=2,band=Math.max(8,radius*.19);
     const x0=Math.max(0,Math.floor(roi?roi.x0:center.x-radius-band));
     const y0=Math.max(0,Math.floor(roi?roi.y0:center.y-radius-band));
@@ -65,16 +75,16 @@ const Model = (function buildModel(){
       const x=x0+i*stride,y=y0+j*stride,d2=(x-center.x)**2+(y-center.y)**2;
       if(!roi&&(d2<inner||d2>outer))continue;
       const p=(y*w+x)*4,[hh,s,v]=hue(data[p],data[p+1],data[p+2]);
-      if(matches(hh,s,v,target,tolerance))mask[j*cols+i]=1;
+      if(matches(hh,s,v,target,tolerance)||(allowBlur&&blurredMatch(data[p],data[p+1],data[p+2],hh,s,v,target,tolerance)))mask[j*cols+i]=1;
     }
     const out=[],queue=new Int32Array(mask.length);
     for(let start=0;start<mask.length;start++){
       if(!mask[start])continue;
-      let head=0,tail=1,n=0,sx=0,sy=0,minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity,touchesEdge=false;
+      let head=0,tail=1,n=0,sx=0,sy=0,sxx=0,syy=0,sxy=0,minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity,touchesEdge=false;
       queue[0]=start;mask[start]=0;
       while(head<tail){
         const k=queue[head++],i=k%cols,j=Math.floor(k/cols),x=x0+i*stride,y=y0+j*stride;
-        n++;sx+=x;sy+=y;minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+        n++;sx+=x;sy+=y;sxx+=x*x;syy+=y*y;sxy+=x*y;minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
         if(i===0||j===0||i===cols-1||j===rows-1)touchesEdge=true;
         for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
           if(!dx&&!dy)continue;
@@ -84,7 +94,11 @@ const Model = (function buildModel(){
       }
       if(n<3)continue;
       const x=sx/n,y=sy/n,width=maxX-minX+stride,height=maxY-minY+stride,area=n*stride*stride;
-      out.push({x,y,angle:Math.atan2(y-center.y,x-center.x),radius:Math.hypot(x-center.x,y-center.y),
+      const angle=Math.atan2(y-center.y,x-center.x),r=Math.hypot(x-center.x,y-center.y);
+      const vx=sxx/n-x*x,vy=syy/n-y*y,cov=sxy/n-x*y,co=Math.cos(angle),si=Math.sin(angle);
+      const radialVar=Math.max(0,co*co*vx+2*co*si*cov+si*si*vy);
+      const tangentVar=Math.max(0,si*si*vx-2*co*si*cov+co*co*vy);
+      out.push({x,y,angle,radius:r,radialVar,tangentVar,
         pixels:n,area,width,height,fill:area/(width*height),touchesEdge});
     }
     return out;
@@ -128,24 +142,32 @@ const Model = (function buildModel(){
     return {angle:last.angle+expected,gate:hasSpeed?.20+Math.min(.70,maxTravel*.25):Math.min(Math.PI,maxTravel+.16),
       ...(maxTravel<Math.PI?{from:last.angle,maxDelta:maxTravel+.12}:{}),weight:hasSpeed?1.7:1,ambiguity:.18};
   }
-  function detect(data,w,h,center,radius,target,tolerance=24,hint=null){
-    if(hint?.expired)return null;
-    const candidates=blobs(data,w,h,center,radius,target,tolerance);
+  function rankCandidates(data,w,h,center,radius,target,tolerance=24,allowBlur=false){
+    const candidates=blobs(data,w,h,center,radius,target,tolerance,null,allowBlur);
     const calibrated=typeof target==="object"&&target.area>0;
     const band=Math.max(8,radius*.19),ranked=[];
     for(const c of candidates){
-      if(c.touchesEdge||c.fill<.17)continue;
+      if(c.touchesEdge||c.fill<(allowBlur?.10:.17))continue;
       let score=.35*Math.abs(c.radius-radius)/band;
       if(calibrated){
-        const areaRatio=c.area/target.area;
-        if(areaRatio<.24||areaRatio>4.5||Math.max(c.width,c.height)>Math.max(target.width,target.height)*3.8)continue;
-        // Permit elongated blobs from motion blur; prefer the trained footprint.
+        const areaRatio=c.area/target.area,sizeRatio=Math.max(c.width,c.height)/Math.max(target.width,target.height);
+        if(areaRatio<(allowBlur?.14:.24)||areaRatio>(allowBlur?8:4.5)||sizeRatio>(allowBlur?7.5:3.8))continue;
+        if(allowBlur&&sizeRatio>3.8&&c.radialVar>1.6*c.tangentVar)continue;
         score+=.6*Math.abs(Math.log(areaRatio))+.24*Math.abs(Math.log((c.width+c.height)/(target.width+target.height)));
         if(target.background){
           const background=localBackground(data,w,h,c);
           if(background)score+=.65*Math.hypot(...background.map((v,i)=>(v-target.background[i])/255));
         }
       }
+      ranked.push({c,score});
+    }
+    return ranked.sort((a,b)=>a.score-b.score).slice(0,18);
+  }
+  function chooseCandidate(candidates,hint=null){
+    if(hint?.expired)return null;
+    const ranked=[];
+    for(const {c,score:baseScore} of candidates){
+      let score=baseScore;
       if(hint&&Number.isFinite(hint.angle)){
         if(Number.isFinite(hint.from)&&Math.abs(angleDelta(hint.from,c.angle))>hint.maxDelta)continue;
         const distance=Math.abs(angleDelta(hint.angle,c.angle));
@@ -156,10 +178,100 @@ const Model = (function buildModel(){
     }
     ranked.sort((a,b)=>a.score-b.score);
     if(!ranked.length)return null;
-    // An unresolved tie is not an RPM measurement. Avoid silently switching dots.
     if(ranked.length>1&&ranked[1].score-ranked[0].score<(hint?.ambiguity??.22))return null;
     return ranked[0].c;
   }
-  return {R,K,electrical,angleDelta,speed,integrate,hue,sampleMarker,selectMarker,trackingHint,detect};
+  function detect(data,w,h,center,radius,target,tolerance=24,hint=null){
+    return chooseCandidate(rankCandidates(data,w,h,center,radius,target,tolerance),hint);
+  }
+  // Reacquisition uses actual candidate positions over consecutive frames.
+  // Keep multiple hypotheses so an attractive stationary background blob
+  // cannot permanently block a moving marker. Never integrate a lost interval.
+  function createTracker(anchorAngle,anchorTime=NaN){
+    let last={angle:anchorAngle,mt:anchorTime,rpm:null},prior=null,tracks=[],history=[],misses=0,observations=[];
+    function invalidate(){prior=null;history=[];}
+    function result(hit,rpm,stage,count=0){
+      if(rpm===null)return {hit,rpm:null,stage,count};
+      history.push(rpm);if(history.length>5)history.shift();
+      return {hit,rpm,smooth:history.reduce((a,b)=>a+b,0)/history.length,stage,count};
+    }
+    function update(candidates,mt,maxRPM){
+      // Background objects remain at the same position from frame to frame.
+      // Suppress persistent stationary candidates during motion reacquisition.
+      const current=candidates.map(item=>{
+        const old=observations.find(o=>Math.abs(angleDelta(o.c.angle,item.c.angle))<.012&&Math.hypot(o.c.x-item.c.x,o.c.y-item.c.y)<3);
+        return {...item,stays:old?old.stays+1:1};
+      });
+      observations=current;
+      const hint=last?trackingHint(last,mt,maxRPM):{expired:true};
+      if(last&&!hint.expired){
+        const eligible=Number.isFinite(last.rpm)&&Math.abs(last.rpm)>8?current.filter(item=>item.stays<3):current;
+        const hit=chooseCandidate(eligible,hint);
+        if(hit){
+          const rpm=prior?speed(prior.angle,hit.angle,mt-prior.mt,maxRPM):null;
+          // Do not train the predictor on a physically inadmissible step.
+          if(!prior||rpm!==null){
+            last={angle:hit.angle,mt,rpm:rpm??last.rpm};prior={angle:hit.angle,mt};misses=0;tracks=[];
+            if(rpm===null)invalidate();
+            prior={angle:hit.angle,mt};
+            return result(hit,rpm,rpm===null?"acquiring":"tracking",candidates.length);
+          }
+        }
+        misses++;invalidate();
+        if(misses<3)return result(null,null,"searching",candidates.length);
+      }
+      // A stale motion lock is discarded. No need to stop the turbine to recover.
+      last=null;invalidate();
+      const next=[];
+      for(const {c,score,stays} of current.slice(0,12)){
+        if(stays>=3)continue;
+        next.push({hit:c,mt,rpm:null,hits:1,score:score});
+        for(const old of tracks){
+          const dt=mt-old.mt;
+          if(!(dt>0)||dt>.16)continue;
+          const rpm=speed(old.hit.angle,c.angle,dt,maxRPM);
+          if(rpm===null||Math.abs(rpm)<5)continue;
+          if(old.rpm!==null&&(Math.sign(rpm)!==Math.sign(old.rpm)||Math.abs(rpm-old.rpm)>Math.max(28,Math.abs(old.rpm)*.35)))continue;
+          next.push({hit:c,mt,rpm,hits:Math.min(old.hits+1,8),score:(old.score*2+score)/3+(old.rpm===null?0:.15*Math.abs(rpm-old.rpm)/Math.max(30,Math.abs(old.rpm)))});
+        }
+      }
+      // Keep only the best distinct trajectories and always retain fresh starts.
+      next.sort((a,b)=>b.hits-a.hits||a.score-b.score);
+      tracks=[];
+      for(const t of next){
+        if(tracks.some(other=>other.hit===t.hit&&other.hits===t.hits&&((other.rpm===null&&t.rpm===null)||(other.rpm!==null&&t.rpm!==null&&Math.abs(other.rpm-t.rpm)<12))))continue;
+        tracks.push(t);if(tracks.length>=36)break;
+      }
+      const ready=tracks.filter(t=>t.hits>=4&&t.rpm!==null).sort((a,b)=>b.hits-a.hits||a.score-b.score);
+      const best=ready[0];
+      const competitor=best&&ready.find(t=>t.hit!==best.hit||Math.abs(t.rpm-best.rpm)>20);
+      if(best&&(!competitor||best.hits>competitor.hits||competitor.score-best.score>.2)){
+        last={angle:best.hit.angle,mt,rpm:best.rpm};prior={angle:best.hit.angle,mt};tracks=[];misses=0;
+        // This pair establishes a lock, but deliberately yields no RPM until
+        // a fresh consecutive frame validates it.
+        return result(best.hit,null,"reacquired",candidates.length);
+      }
+      // A unique dot in the original calibrated position can also reacquire
+      // at rest. Require repeated, unambiguous observations rather than a guess.
+      const stationary=candidates.length===1&&Math.abs(angleDelta(anchorAngle,candidates[0].c.angle))<.14&&candidates[0].score<.7;
+      if(stationary){
+        const candidate=candidates[0].c;
+        if(!update.stationary||Math.abs(angleDelta(update.stationary.angle,candidate.angle))>.035)update.stationary={angle:candidate.angle,count:1};
+        else update.stationary.count++;
+        if(update.stationary.count>=4){last={angle:candidate.angle,mt,rpm:0};prior={angle:candidate.angle,mt};tracks=[];misses=0;update.stationary=null;return result(candidate,null,"reacquired",1);}
+      }else update.stationary=null;
+      return result(best?.hit??null,null,candidates.length?"reacquiring":"searching",candidates.length);
+    }
+    function resetMotion(){last=null;invalidate();tracks=[];misses=0;observations=[];update.stationary=null;}
+    function needsExpandedSearch(candidates,mt,maxRPM){
+      if(!last)return true;
+      const hint=trackingHint(last,mt,maxRPM),hit=chooseCandidate(candidates,hint);
+      if(!hit)return true;
+      if(Number.isFinite(last.rpm)&&Math.abs(last.rpm)>8&&observations.some(o=>o.stays>=2&&Math.abs(angleDelta(o.c.angle,hit.angle))<.012))return true;
+      return !!prior&&speed(prior.angle,hit.angle,mt-prior.mt,maxRPM)===null;
+    }
+    return {update,resetMotion,needsExpandedSearch};
+  }
+  return {R,K,electrical,angleDelta,speed,integrate,hue,sampleMarker,selectMarker,trackingHint,detect,rankCandidates,chooseCandidate,createTracker};
 })();
 if(typeof module==='object')module.exports=Model;

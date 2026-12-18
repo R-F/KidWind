@@ -1,6 +1,6 @@
 "use strict";
 const $=id=>document.getElementById(id), M=Model, video=$("video"), canvas=$("preview"), ctx=canvas.getContext("2d",{willReadFrequently:true});
-let mode="",stream=null,token=0,center=null,marker=null,target=0,previous=null,lastHit=null,history=[],lastFrame=null,fps=0,lastSample=null,test=null,rows=[],lastValidAt=0,live=null,clock=0;
+let mode="",stream=null,token=0,center=null,marker=null,target=0,tracker=null,lastFrame=null,fps=0,lastSample=null,test=null,rows=[],lastValidAt=0,live=null,clock=0;
 const configIDs=["ratio","load","limit","warmup","duration","radius","wind","k","resistance","defaults","tolerance","recal","reselect","camera","manual"];
 const n=id=>$(id).valueAsNumber, now=()=>performance.now()/1000;
 function settings(){const out={};for(const id of ["ratio","load","limit","warmup","duration","radius","wind","k","resistance"]){if(!$(id).checkValidity()||!Number.isFinite(n(id)))throw Error("Check "+id+" setting.");out[id]=n(id);}return out;}
@@ -10,15 +10,15 @@ function step(s,state="pending"){setText("calibrationStep",s);$("calibrationBox"
 function phase(s,error=false){setText("phase",s);$("phase").dataset.error=String(error);}
 function startBlocked(message){phase(message,true);}
 function updateReselect(){ $("reselect").disabled=!!test||!center||!stream; }
-function show(id,value,digits=0){$(id).textContent=Number.isFinite(value)?value.toFixed(digits):"—";}
-function resetTrack(){previous=null;lastHit=null;history=[];lastFrame=null;fps=0;live=null;lastSample=null;show("fps",NaN);}
+function show(id,value,digits=0){setText(id,Number.isFinite(value)?value.toFixed(digits):"—");}
+function resetTrack(){tracker=null;lastFrame=null;fps=0;live=null;lastSample=null;show("fps",NaN);}
 function calibration(){
- center=null;marker=null;resetTrack();clearMetrics();$("markerColor").hidden=true;updateReselect();
+ setText("diagnostic","");center=null;marker=null;resetTrack();clearMetrics();$("markerColor").hidden=true;updateReselect();
  step("1 of 2 · Tap the center of the hub.");status("Turbine must be stopped during calibration.");
  phase("Select the hub and marker before starting.");
 }
 function selectDot(){
- marker=null;resetTrack();clearMetrics();$("markerColor").hidden=true;updateReselect();
+ setText("diagnostic","");marker=null;resetTrack();clearMetrics();$("markerColor").hidden=true;updateReselect();
  step("2 of 2 · Tap the center of the colored dot on one blade.");
  status("Hub selected. Tap the dot, not the hub or bare cardboard.");
  phase("Hub selected. Select the colored dot before starting.");
@@ -38,7 +38,7 @@ async function startCamera(){
 }
 function loop(ticket){
  if(ticket!==token||!stream)return;
- const callback=(t,meta)=>{if(ticket!==token||!stream)return;try{const mt=meta?.mediaTime??video.currentTime;if(video.readyState>=2&&mt!==lastFrame)frame(mt,t/1000);}catch(e){status("Camera processing error: "+e.message);resetTrack();}loop(ticket);};
+ const callback=(t,meta)=>{if(ticket!==token||!stream)return;try{const mt=meta?.mediaTime??video.currentTime;if(video.readyState>=2&&mt!==lastFrame)frame(mt,t/1000);}catch(e){status("Camera processing error: "+e.message);tracker?.resetMotion();lastSample=null;live=null;clearMetrics();}loop(ticket);};
  if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(callback);else requestAnimationFrame(t=>callback(t,null));
 }
 function frame(mt,t){
@@ -48,24 +48,33 @@ function frame(mt,t){
  if(lastFrame!==null&&mt>lastFrame){const f=1/(mt-lastFrame);fps=fps?fps*.8+f*.2:f;}lastFrame=mt;show("fps",fps,1);
  ctx.drawImage(video,0,0,w,h);
  if(!center||!marker)return drawOverlay(null);
- let sample=null, cfg;try{cfg=test?.cfg||settings();}catch(e){status(e.message);previous=null;lastHit=null;return;}
+ let cfg;try{cfg=test?.cfg||settings();}catch(e){status(e.message);tracker?.resetMotion();return;}
  const data=ctx.getImageData(0,0,w,h).data;
- const hint=M.trackingHint(lastHit,mt,cfg.limit);
- const hit=M.detect(data,w,h,center,marker.radius,target,n("tolerance"),hint);
+ if(!tracker)tracker=M.createTracker(marker.angle,NaN);
+ // Try the original calibrated color first, then add blur-tolerant candidates
+ // if nothing was recognized. Both modes use the same motion validation.
+ let candidates=M.rankCandidates(data,w,h,center,marker.radius,target,n("tolerance"));
+ if(!candidates.length)candidates=M.rankCandidates(data,w,h,center,marker.radius,target,n("tolerance"),true);
+ // Even if there are strict matches, they might be unrelated stationary
+ // objects while the real dot is smeared. Include relaxed candidates which
+ // aren't already represented by a stricter match.
+ else if(tracker.needsExpandedSearch(candidates,mt,cfg.limit)){
+   const relaxed=M.rankCandidates(data,w,h,center,marker.radius,target,n("tolerance"),true);
+   for(const item of relaxed)if(!candidates.some(p=>Math.hypot(p.c.x-item.c.x,p.c.y-item.c.y)<Math.max(4,Math.min(p.c.width,p.c.height)*.4)))candidates.push({...item,score:item.score+.25});
+   candidates.sort((a,b)=>a.score-b.score);candidates=candidates.slice(0,18);
+ }
+ const result=tracker.update(candidates,mt,cfg.limit),{hit,rpm,smooth,stage,count}=result;
  drawOverlay(hit);
- let rawSpeed=null;
- if(hit&&previous){
- const dt=mt-previous.mt, speed=M.speed(previous.angle,hit.angle,dt,cfg.limit);
- if(speed!==null){
- rawSpeed=speed;history.push(speed);if(history.length>5)history.shift();
- const smooth=history.reduce((a,b)=>a+b,0)/history.length;
- sample={rpm:Math.abs(smooth),signed:smooth,rawRPM:Math.abs(speed),t,valid:true};
- }else{history=[];}
- }else history=[];
- if(hit)lastHit={angle:hit.angle,mt,rpm:rawSpeed??lastHit?.rpm??null};
- previous=hit?{angle:hit.angle,mt}:null;
- if(sample){status("Tracking marker · "+(Math.abs(sample.signed)<2?"stationary":sample.signed>0?"clockwise":"counterclockwise")+" (viewed from camera)");consume(sample);}
- else{status(hit?"Marker found · acquiring reliable speed.":hint.expired?"Marker lost for too long — end the test, stop the turbine and reselect the dot.":"Marker lost or ambiguous — check lighting, framing and calibration.");consume({t,valid:false});}
+ setText("diagnostic",count+" candidate"+(count===1?"":"s")+" · "+(stage==="tracking"?"RPM locked":stage==="reacquired"?"lock recovered":stage==="reacquiring"?"checking motion":"searching"));
+ if(rpm!==null){
+   status("Tracking marker · "+(Math.abs(smooth)<2?"stationary":smooth>0?"clockwise":"counterclockwise")+" (viewed from camera)");
+   step("Calibration complete · Tracking","ready");
+   consume({rpm:Math.abs(smooth),signed:smooth,rawRPM:Math.abs(rpm),t,valid:true,candidates:count,stage,fps});
+ }else{
+   step("Calibration complete · "+(stage==="reacquired"?"Marker recovered":"Searching for marker"),"pending");
+   status(stage==="reacquired"?"Marker found again — checking the next frame.":count?"Checking candidate motion. Keep the camera fixed.":"Marker not visible — improve lighting or move the dot nearer the hub before retrying.");
+   consume({t,valid:false,candidates:count,stage,fps});
+ }
 }
 function drawOverlay(hit){
  if(!center)return;ctx.save();ctx.strokeStyle="#78e0b2";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(center.x-10,center.y);ctx.lineTo(center.x+10,center.y);ctx.moveTo(center.x,center.y-10);ctx.lineTo(center.x,center.y+10);ctx.stroke();
@@ -87,7 +96,7 @@ canvas.addEventListener("click",e=>{
    return;
  }
  const {hit,profile}=selected,mt=lastFrame;
- target=profile;marker={radius:hit.radius};resetTrack();lastHit={angle:hit.angle,mt:mt??NaN,rpm:null};updateReselect();
+ target=profile;marker={radius:hit.radius,angle:hit.angle};resetTrack();tracker=M.createTracker(hit.angle,mt??NaN);setText("diagnostic","Dot calibrated · looking for consecutive frames");updateReselect();
  $("swatch").style.backgroundColor="rgb("+profile.rgb.join(",")+")";$("markerColor").hidden=false;
  step("Calibration complete · Ready to start","ready");
  status("Dot selected. Start the turbine when safe, then start the timed test.");
@@ -105,14 +114,14 @@ function consume(s){
  }else{live=null;clearMetrics();}
  const warnings=[];if(s.extrapolated)warnings.push("Generator > 2,000 RPM: extrapolated model, not a verified safe speed.");
  if(mode==="camera"&&fps&&cfg.limit>=fps*15)warnings.push("Low sampling margin: aim for ≥4 frames/revolution at the expected maximum. Aliasing can occur even with a visible marker.");
- if(!s.valid)warnings.push("No valid RPM — excluded from energy.");
+ if(!s.valid)warnings.push("No valid RPM — excluded from energy. Searching automatically.");
  $("warning").textContent=warnings.join("\n");
  if(test){
  const q=test;
  if(lastSample){const z=M.integrate(lastSample,s,q.start,q.finish);q.energy+=z.energy;q.covered+=z.covered;q.rpmSeconds+=z.rpmSeconds;q.extrapolated=q.extrapolated||z.extrapolated;}
  if(s.t>=q.start&&s.t<=q.finish){
  if(s.valid)q.peak=Math.max(q.peak,s.rpm);
- rows.push({t:s.t-q.start,valid:s.valid,rpm:s.rpm,rawRPM:s.rawRPM??s.rpm,generatorRPM:s.generatorRPM,voltage:s.voltage,current:s.current,power:s.power,energy:q.energy,extrapolated:!!s.extrapolated});
+ rows.push({t:s.t-q.start,valid:s.valid,rpm:s.rpm,rawRPM:s.rawRPM??s.rpm,generatorRPM:s.generatorRPM,voltage:s.voltage,current:s.current,power:s.power,energy:q.energy,extrapolated:!!s.extrapolated,candidates:s.candidates,stage:s.stage,fps:s.fps});
  }
  }lastSample=s;
 }
@@ -131,12 +140,12 @@ function startTest(){
 let completed=null;
 function finishTest(t=now()){
  if(!test)return;const q=test;const elapsed=Math.max(0,Math.min(t,q.finish)-q.start);completed={...q,elapsed,rows:rows.slice()};test=null;lock(false);$("export").disabled=false;
- phase(elapsed>=q.cfg.duration-.01?"Test complete":"Test ended early");
- $("summary").textContent=(q.covered<elapsed-.1?"Incomplete tracking: energy is for covered intervals only. ":"")+(q.extrapolated?"Generator model extrapolated beyond 2,000 RPM. ":"")+(q.mode==="manual"?"Manual simulation. ":"")+"No missing intervals were filled.";
+ phase(q.covered<=0?"No valid measurement · test ended":elapsed>=q.cfg.duration-.01?"Test complete":"Test ended early",q.covered<=0);
+ $("summary").textContent=(q.covered<=0?"No valid measurement; 0% coverage is not zero joules. ":q.covered<elapsed-.1?"Incomplete tracking: energy is for covered intervals only. ":"")+(q.extrapolated?"Generator model extrapolated beyond 2,000 RPM. ":"")+(q.mode==="manual"?"Manual simulation. ":"")+"No missing intervals were filled.";
  renderStats(completed,elapsed);
 }
 function renderStats(q,elapsed){
- show("energy",q.energy,2);$("coverage").textContent=elapsed>0?Math.min(100,100*q.covered/elapsed).toFixed(1)+"%":"—";show("average",q.covered?q.rpmSeconds/q.covered:NaN,1);show("peak",q.covered?q.peak:NaN,1);plot(q.cfg.duration);
+ show("energy",q.covered>0?q.energy:NaN,2);const coverage=elapsed>0?Math.min(100,100*q.covered/elapsed).toFixed(1)+"%":"—";setText("coverage",coverage);setText("liveCoverage",coverage);show("average",q.covered?q.rpmSeconds/q.covered:NaN,1);show("peak",q.covered?q.peak:NaN,1);plot(q.cfg.duration);
 }
 function renderTest(t){
  if(!test)return;const q=test,elapsed=Math.max(0,Math.min(t,q.finish)-q.start);
@@ -153,15 +162,15 @@ function plot(duration){
 }
 function exportCSV(){
  if(!completed)return;const q=completed, cfg=q.cfg;
- const keys=["t","valid","rpm","rawRPM","generatorRPM","voltage","current","power","energy","extrapolated"];
- const csv=["# KidWind Visual Tachometer v0.1.2","# mode="+q.mode+",ratio="+cfg.ratio+",load_ohm="+cfg.load+",k="+cfg.k+",internal_ohm="+cfg.resistance+",capture_s="+q.elapsed+",covered_s="+q.covered+",estimated_energy_j="+q.energy,
- "elapsed_s,valid,display_rotor_rpm,raw_rotor_rpm,generator_rpm,loaded_v,current_a,power_w,energy_j,extrapolated",...q.rows.map(r=>keys.map(k=>typeof r[k]==="number"?r[k].toFixed(6):r[k]??"").join(","))].join("\n");
+ const keys=["t","valid","rpm","rawRPM","generatorRPM","voltage","current","power","energy","extrapolated","candidates","stage","fps"];
+ const csv=["# KidWind Visual Tachometer v0.1.3","# mode="+q.mode+",ratio="+cfg.ratio+",load_ohm="+cfg.load+",k="+cfg.k+",internal_ohm="+cfg.resistance+",capture_s="+q.elapsed+",covered_s="+q.covered+",estimated_energy_j="+(q.covered>0?q.energy:"unavailable"),
+ "elapsed_s,valid,display_rotor_rpm,raw_rotor_rpm,generator_rpm,loaded_v,current_a,power_w,energy_j,extrapolated,candidate_count,tracking_stage,camera_fps",...q.rows.map(r=>keys.map(k=>typeof r[k]==="number"?r[k].toFixed(6):r[k]??"").join(","))].join("\n");
  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv"})),a=document.createElement("a");a.href=url;a.download="kidwind-tachometer-"+new Date().toISOString().replace(/[:.]/g,"-")+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 $("camera").onclick=startCamera;$("manual").onclick=()=>switchMode("manual");$("stopCamera").onclick=()=>switchMode("");$("recal").onclick=calibration;$("reselect").onclick=()=>{if(center&&!test)selectDot();};$("start").onclick=startTest;$("end").onclick=()=>finishTest();$("export").onclick=exportCSV;
 $("defaults").onclick=()=>{$("k").value=M.K;$("resistance").value=M.R;};
 $("k").value=M.K;$("resistance").value=M.R;
-setInterval(()=>{const t=now();if(mode==="manual"){const r=n("manualRPM");consume({t,rpm:r,signed:r,valid:Number.isFinite(r)&&$("manualRPM").checkValidity()});}else if(mode==="camera"&&t-lastValidAt>.5&&live){consume({t,valid:false});}if(test)renderTest(t);},100);
-document.addEventListener("visibilitychange",()=>{if(document.hidden){previous=null;history=[];lastSample=null;live=null;clearMetrics();}});
+setInterval(()=>{const t=now();if(mode==="manual"){const r=n("manualRPM");consume({t,rpm:r,signed:r,valid:Number.isFinite(r)&&$("manualRPM").checkValidity()});}else if(mode==="camera"&&t-lastValidAt>.5&&live){status("Waiting for fresh camera frames — searching will resume automatically.");consume({t,valid:false});}if(test)renderTest(t);},100);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){tracker?.resetMotion();lastSample=null;live=null;clearMetrics();}});
 window.addEventListener("pagehide",()=>{if(stream)stream.getTracks().forEach(t=>t.stop());});
 if("serviceWorker" in navigator&&window.isSecureContext){navigator.serviceWorker.register("./sw.js").then(()=>$("pwa").textContent="Offline app cache registered. Install from Chrome menu if available.").catch(e=>$("pwa").textContent="Offline cache unavailable: "+e.message);}else $("pwa").textContent="For camera and offline install, open via localhost or HTTPS in a supported browser.";

@@ -59,3 +59,33 @@ assert.equal(M.detect(clutter,W,H,hub,R,chosen.profile,10,M.trackingHint(last,la
 clutterScene(0,false);
 assert.equal(M.detect(clutter,W,H,hub,R,chosen.profile,10,{angle:0,gate:.4,weight:1.5,ambiguity:.18}),null);
 console.log("Connected-component checks passed: local calibration, clutter isolation, ambiguous reacquisition, rotating target, and missing target.");
+// Long marker loss must not permanently disable tracking. Require several
+// consistent moving observations while stationary red clutter is still present.
+const reacq=M.createTracker(0,0);
+let valid=[];
+for(let i=1;i<=12;i++){
+ const t=i/30,a=t*100*2*Math.PI/60;clutterScene(a);
+ const r=reacq.update(M.rankCandidates(clutter,W,H,hub,R,chosen.profile,10),t,450);
+ if(r.rpm!==null)valid.push(r.rpm);
+}
+assert.ok(valid.length>=4);
+for(let i=13;i<=45;i++){
+ const t=i/30;clutterScene(0,false);
+ const r=reacq.update(M.rankCandidates(clutter,W,H,hub,R,chosen.profile,10),t,450);
+ if(i>16)assert.equal(r.rpm,null,"static clutter must not become a new moving lock");
+}
+let recovered=[];
+for(let i=46;i<=90;i++){
+ const t=i/30,a=t*100*2*Math.PI/60;clutterScene(a);
+ const r=reacq.update(M.rankCandidates(clutter,W,H,hub,R,chosen.profile,10),t,450);
+ if(r.rpm!==null)recovered.push(r.rpm);
+}
+assert.ok(recovered.length>=10,"must recover after long missing-marker interval");
+assert.ok(recovered.filter(r=>Math.abs(r-100)<15).length>=recovered.length*.75);
+console.log("Long-loss automatic reacquisition passed:",recovered.length,"valid samples after gap");
+// Color smeared towards cardboard is weaker than the original dot.
+clutterScene(0,false);
+paintDot(195,120,10,[155,108,84]);
+const weak=M.rankCandidates(clutter,W,H,hub,R,chosen.profile,10,true);
+assert.ok(weak.some(p=>Math.abs(p.c.angle)<.08),"blur-tolerant color match");
+console.log("Blurred marker color regression passed.");
