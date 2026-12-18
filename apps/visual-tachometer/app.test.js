@@ -10,6 +10,8 @@ const ctx={drawImage:noop,save:noop,restore:noop,beginPath:noop,moveTo:noop,line
 const pixels=new Uint8ClampedArray(640*480*4);
 function scene(angle=0){
  for(let i=0;i<pixels.length;i+=4){pixels[i]=186;pixels[i+1]=141;pixels[i+2]=101;pixels[i+3]=255;}
+ // Similar ink elsewhere in the room. Must not block tap-based calibration.
+ for(let j=385;j<=395;j++)for(let k=315;k<=325;k++){const i=(j*640+k)*4;pixels[i]=145;pixels[i+1]=95;pixels[i+2]=96;}
  const x=Math.round(320+150*Math.cos(angle)),y=Math.round(240+150*Math.sin(angle));
  for(let j=y-5;j<=y+5;j++)for(let k=x-5;k<=x+5;k++){const i=(j*640+k)*4;pixels[i]=145;pixels[i+1]=95;pixels[i+2]=96;}
 }

@@ -25,3 +25,37 @@ const gray=new Uint8ClampedArray(100*100*4).fill(100);
 assert.equal(M.sampleMarker(gray,100,100,50,50),null);
 assert.equal(M.detect(scene,100,100,{x:50,y:50},30,M.sampleMarker(scene,100,100,50,20)),null);
 console.log('4 adaptive-marker checks passed');
+// Scene with two objects almost exactly the marker color on the same annulus.
+// Calibration must use the tapped region, not the centroid of the whole ring.
+const W=240,H=240,hub={x:120,y:120},R=75;
+const clutter=new Uint8ClampedArray(W*H*4);
+function paintDot(x,y,r,rgb){
+ for(let j=Math.max(0,Math.floor(y-r));j<=Math.min(H-1,Math.ceil(y+r));j++)
+  for(let i=Math.max(0,Math.floor(x-r));i<=Math.min(W-1,Math.ceil(x+r));i++)
+   if((i-x)**2+(j-y)**2<=r*r){const at=(j*W+i)*4;clutter.set([...rgb,255],at);}
+}
+function clutterScene(angle,visible=true){
+ for(let i=0;i<clutter.length;i+=4){clutter[i]=176;clutter[i+1]=136;clutter[i+2]=102;clutter[i+3]=255;}
+ paintDot(120,195,8,[115,51,48]);
+ paintDot(45,120,22,[115,51,48]);
+ if(visible)paintDot(hub.x+R*Math.cos(angle),hub.y+R*Math.sin(angle),8,[115,51,48]);
+}
+clutterScene(0);
+const chosen=M.selectMarker(clutter,W,H,hub,195,120,10);
+assert.ok(chosen.hit);near(chosen.hit.angle,0,.04);
+assert.ok(chosen.profile.area>100&&chosen.profile.area<300);
+const locked=M.detect(clutter,W,H,hub,R,chosen.profile,10,{angle:0,gate:.3,weight:1.5,ambiguity:.18});
+assert.ok(locked);near(locked.angle,0,.04);
+assert.equal(M.detect(clutter,W,H,hub,R,chosen.profile,10,{ambiguity:.4}),null);
+let last={angle:0,mt:0,rpm:120};
+for(let i=1;i<=15;i++){
+ const mt=i/30,angle=mt*120*2*Math.PI/60;
+ clutterScene(angle);
+ const hit=M.detect(clutter,W,H,hub,R,chosen.profile,10,M.trackingHint(last,mt,450));
+ if(hit){near(M.angleDelta(angle,hit.angle),0,.12);last={angle:hit.angle,mt,rpm:120};}
+}
+assert.ok(last.mt>.4);
+assert.equal(M.detect(clutter,W,H,hub,R,chosen.profile,10,M.trackingHint(last,last.mt+.6,450)),null);
+clutterScene(0,false);
+assert.equal(M.detect(clutter,W,H,hub,R,chosen.profile,10,{angle:0,gate:.4,weight:1.5,ambiguity:.18}),null);
+console.log("Connected-component checks passed: local calibration, clutter isolation, ambiguous reacquisition, rotating target, and missing target.");

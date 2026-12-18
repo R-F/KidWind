@@ -1,6 +1,6 @@
 "use strict";
 const $=id=>document.getElementById(id), M=Model, video=$("video"), canvas=$("preview"), ctx=canvas.getContext("2d",{willReadFrequently:true});
-let mode="",stream=null,token=0,center=null,marker=null,target=0,previous=null,history=[],lastFrame=null,fps=0,lastSample=null,test=null,rows=[],lastValidAt=0,live=null,clock=0;
+let mode="",stream=null,token=0,center=null,marker=null,target=0,previous=null,lastHit=null,history=[],lastFrame=null,fps=0,lastSample=null,test=null,rows=[],lastValidAt=0,live=null,clock=0;
 const configIDs=["ratio","load","limit","warmup","duration","radius","wind","k","resistance","defaults","tolerance","recal","reselect","camera","manual"];
 const n=id=>$(id).valueAsNumber, now=()=>performance.now()/1000;
 function settings(){const out={};for(const id of ["ratio","load","limit","warmup","duration","radius","wind","k","resistance"]){if(!$(id).checkValidity()||!Number.isFinite(n(id)))throw Error("Check "+id+" setting.");out[id]=n(id);}return out;}
@@ -11,7 +11,7 @@ function phase(s,error=false){setText("phase",s);$("phase").dataset.error=String
 function startBlocked(message){phase(message,true);}
 function updateReselect(){ $("reselect").disabled=!!test||!center||!stream; }
 function show(id,value,digits=0){$(id).textContent=Number.isFinite(value)?value.toFixed(digits):"—";}
-function resetTrack(){previous=null;history=[];lastFrame=null;fps=0;live=null;lastSample=null;show("fps",NaN);}
+function resetTrack(){previous=null;lastHit=null;history=[];lastFrame=null;fps=0;live=null;lastSample=null;show("fps",NaN);}
 function calibration(){
  center=null;marker=null;resetTrack();clearMetrics();$("markerColor").hidden=true;updateReselect();
  step("1 of 2 · Tap the center of the hub.");status("Turbine must be stopped during calibration.");
@@ -48,25 +48,29 @@ function frame(mt,t){
  if(lastFrame!==null&&mt>lastFrame){const f=1/(mt-lastFrame);fps=fps?fps*.8+f*.2:f;}lastFrame=mt;show("fps",fps,1);
  ctx.drawImage(video,0,0,w,h);
  if(!center||!marker)return drawOverlay(null);
- const data=ctx.getImageData(0,0,w,h).data, hit=M.detect(data,w,h,center,marker.radius,target,n("tolerance"));
+ let sample=null, cfg;try{cfg=test?.cfg||settings();}catch(e){status(e.message);previous=null;lastHit=null;return;}
+ const data=ctx.getImageData(0,0,w,h).data;
+ const hint=M.trackingHint(lastHit,mt,cfg.limit);
+ const hit=M.detect(data,w,h,center,marker.radius,target,n("tolerance"),hint);
  drawOverlay(hit);
- let sample=null, cfg;try{cfg=test?.cfg||settings();}catch(e){status(e.message);previous=null;return;}
+ let rawSpeed=null;
  if(hit&&previous){
  const dt=mt-previous.mt, speed=M.speed(previous.angle,hit.angle,dt,cfg.limit);
  if(speed!==null){
- history.push(speed);if(history.length>5)history.shift();
+ rawSpeed=speed;history.push(speed);if(history.length>5)history.shift();
  const smooth=history.reduce((a,b)=>a+b,0)/history.length;
  sample={rpm:Math.abs(smooth),signed:smooth,rawRPM:Math.abs(speed),t,valid:true};
  }else{history=[];}
  }else history=[];
+ if(hit)lastHit={angle:hit.angle,mt,rpm:rawSpeed??lastHit?.rpm??null};
  previous=hit?{angle:hit.angle,mt}:null;
  if(sample){status("Tracking marker · "+(Math.abs(sample.signed)<2?"stationary":sample.signed>0?"clockwise":"counterclockwise")+" (viewed from camera)");consume(sample);}
- else{status(hit?"Acquiring / sampling limit reached. Reduce speed or increase actual FPS.":"Marker lost — check lighting, framing and calibration.");consume({t,valid:false});}
+ else{status(hit?"Marker found · acquiring reliable speed.":hint.expired?"Marker lost for too long — end the test, stop the turbine and reselect the dot.":"Marker lost or ambiguous — check lighting, framing and calibration.");consume({t,valid:false});}
 }
 function drawOverlay(hit){
  if(!center)return;ctx.save();ctx.strokeStyle="#78e0b2";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(center.x-10,center.y);ctx.lineTo(center.x+10,center.y);ctx.moveTo(center.x,center.y-10);ctx.lineTo(center.x,center.y+10);ctx.stroke();
  if(marker){ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(center.x,center.y,marker.radius,0,2*Math.PI);ctx.stroke();ctx.setLineDash([]);}
- if(hit){ctx.strokeStyle="#fff";ctx.beginPath();ctx.arc(hit.x,hit.y,8,0,2*Math.PI);ctx.stroke();ctx.beginPath();ctx.moveTo(center.x,center.y);ctx.lineTo(hit.x,hit.y);ctx.stroke();}ctx.restore();
+ if(hit){ctx.strokeStyle="#fff";ctx.beginPath();ctx.arc(hit.x,hit.y,Math.max(6,Math.max(hit.width||0,hit.height||0)/2+3),0,2*Math.PI);ctx.stroke();ctx.beginPath();ctx.moveTo(center.x,center.y);ctx.lineTo(hit.x,hit.y);ctx.stroke();}ctx.restore();
 }
 canvas.addEventListener("click",e=>{
  if(test||mode!=="camera"||!stream)return;
@@ -76,21 +80,15 @@ canvas.addEventListener("click",e=>{
  const radius=Math.hypot(x-center.x,y-center.y);if(radius<15){step("2 of 2 · Dot too close to the hub. Tap a dot farther out.","error");return;}
  ctx.drawImage(video,0,0,canvas.width,canvas.height);
  const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
- const sampled=M.sampleMarker(data,canvas.width,canvas.height,x,y);
- if(!sampled){
-   step("2 of 2 · Dot color too faint. Tap the colored center again or use a brighter sticker.","error");
-   status("Marker color was not accepted. A distinct colored dot is required.");
+ const selected=M.selectMarker(data,canvas.width,canvas.height,center,x,y,n("tolerance"));
+ if(selected.error){
+   step(selected.error==="color"?"2 of 2 · Dot color too faint. Tap its center or use a brighter sticker.":"2 of 2 · No distinct dot at this tap. Tap the middle of the dot while stopped.","error");
+   status(selected.error==="color"?"A distinct colored dot is required.":"Try a smaller, clearly defined colored dot or adjust hue tolerance.");
    return;
  }
- const hit=M.detect(data,canvas.width,canvas.height,center,radius,sampled,n("tolerance"));
- const clickedAngle=Math.atan2(y-center.y,x-center.x);
- if(!hit||Math.abs(M.angleDelta(clickedAngle,hit.angle))>.22){
-   step("2 of 2 · Cannot isolate this dot. Use a distinct marker, adjust hue tolerance, or tap again.","error");
-   status("The marker must stand out from the blade and background.");
-   return;
- }
- target=sampled;marker={radius};resetTrack();updateReselect();
- $("swatch").style.backgroundColor="rgb("+sampled.rgb.join(",")+")";$("markerColor").hidden=false;
+ const {hit,profile}=selected,mt=lastFrame;
+ target=profile;marker={radius:hit.radius};resetTrack();lastHit={angle:hit.angle,mt:mt??NaN,rpm:null};updateReselect();
+ $("swatch").style.backgroundColor="rgb("+profile.rgb.join(",")+")";$("markerColor").hidden=false;
  step("Calibration complete · Ready to start","ready");
  status("Dot selected. Start the turbine when safe, then start the timed test.");
  phase("Ready · calibration complete.");drawOverlay(hit);
@@ -156,7 +154,7 @@ function plot(duration){
 function exportCSV(){
  if(!completed)return;const q=completed, cfg=q.cfg;
  const keys=["t","valid","rpm","rawRPM","generatorRPM","voltage","current","power","energy","extrapolated"];
- const csv=["# KidWind Visual Tachometer v0.1.1","# mode="+q.mode+",ratio="+cfg.ratio+",load_ohm="+cfg.load+",k="+cfg.k+",internal_ohm="+cfg.resistance+",capture_s="+q.elapsed+",covered_s="+q.covered+",estimated_energy_j="+q.energy,
+ const csv=["# KidWind Visual Tachometer v0.1.2","# mode="+q.mode+",ratio="+cfg.ratio+",load_ohm="+cfg.load+",k="+cfg.k+",internal_ohm="+cfg.resistance+",capture_s="+q.elapsed+",covered_s="+q.covered+",estimated_energy_j="+q.energy,
  "elapsed_s,valid,display_rotor_rpm,raw_rotor_rpm,generator_rpm,loaded_v,current_a,power_w,energy_j,extrapolated",...q.rows.map(r=>keys.map(k=>typeof r[k]==="number"?r[k].toFixed(6):r[k]??"").join(","))].join("\n");
  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv"})),a=document.createElement("a");a.href=url;a.download="kidwind-tachometer-"+new Date().toISOString().replace(/[:.]/g,"-")+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
