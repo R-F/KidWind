@@ -1,25 +1,40 @@
 "use strict";
 const $=id=>document.getElementById(id), M=Model, video=$("video"), canvas=$("preview"), ctx=canvas.getContext("2d",{willReadFrequently:true});
 let mode="",stream=null,token=0,center=null,marker=null,target=0,previous=null,history=[],lastFrame=null,fps=0,lastSample=null,test=null,rows=[],lastValidAt=0,live=null,clock=0;
-const configIDs=["ratio","load","limit","warmup","duration","radius","wind","k","resistance","defaults","tolerance","recal","camera","manual"];
+const configIDs=["ratio","load","limit","warmup","duration","radius","wind","k","resistance","defaults","tolerance","recal","reselect","camera","manual"];
 const n=id=>$(id).valueAsNumber, now=()=>performance.now()/1000;
 function settings(){const out={};for(const id of ["ratio","load","limit","warmup","duration","radius","wind","k","resistance"]){if(!$(id).checkValidity()||!Number.isFinite(n(id)))throw Error("Check "+id+" setting.");out[id]=n(id);}return out;}
-function status(s){$("status").textContent=s;}
+function setText(id,s){if($(id).textContent!==s)$(id).textContent=s;}
+function status(s){setText("status",s);if(mode==="camera"&&!$("view").hidden)setText("trackingStatus",s);}
+function step(s,state="pending"){setText("calibrationStep",s);$("calibrationBox").dataset.state=state;}
+function phase(s,error=false){setText("phase",s);$("phase").dataset.error=String(error);}
+function startBlocked(message){phase(message,true);}
+function updateReselect(){ $("reselect").disabled=!!test||!center||!stream; }
 function show(id,value,digits=0){$(id).textContent=Number.isFinite(value)?value.toFixed(digits):"—";}
 function resetTrack(){previous=null;history=[];lastFrame=null;fps=0;live=null;lastSample=null;show("fps",NaN);}
-function calibration(){center=null;marker=null;resetTrack();status("Tap hub center while the rotor is stopped.");}
+function calibration(){
+ center=null;marker=null;resetTrack();clearMetrics();$("markerColor").hidden=true;updateReselect();
+ step("1 of 2 · Tap the center of the hub.");status("Turbine must be stopped during calibration.");
+ phase("Select the hub and marker before starting.");
+}
+function selectDot(){
+ marker=null;resetTrack();clearMetrics();$("markerColor").hidden=true;updateReselect();
+ step("2 of 2 · Tap the center of the colored dot on one blade.");
+ status("Hub selected. Tap the dot, not the hub or bare cardboard.");
+ phase("Hub selected. Select the colored dot before starting.");
+}
 function stopCamera(){token++;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;resetTrack();$("view").hidden=true;}
-function switchMode(next){if(test)return;stopCamera();mode=next;$("manualPanel").hidden=next!=="manual";if(next==="manual"){status("Manual mode · enter a rotor RPM.");}else if(next===""){status("Camera stopped.");}clearMetrics();}
+function switchMode(next){if(test)return;stopCamera();mode=next;center=null;marker=null;$("manualPanel").hidden=next!=="manual";if(next==="manual"){status("Manual mode · enter a rotor RPM.");phase("Manual mode ready.");}else if(next===""){status("Camera stopped.");phase("Choose camera or manual mode.");}else{phase("Waiting for camera…");}clearMetrics();}
 function clearMetrics(){for(const id of ["rpm","gen","power","volts","amps","voc","tip","tsr"])show(id,NaN);$("direction").textContent="—";}
 async function startCamera(){
  if(test)return;switchMode("camera");const ticket=token;
- if(!navigator.mediaDevices?.getUserMedia){status("Camera unavailable. Use HTTPS or localhost in Chrome, or manual mode.");return;}
+ if(!navigator.mediaDevices?.getUserMedia){const msg="Camera unavailable. Use HTTPS or localhost in Chrome, or manual mode.";status(msg);startBlocked(msg);return;}
  try{
  const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:640},height:{ideal:480},frameRate:{ideal:60}}});
  if(ticket!==token){s.getTracks().forEach(t=>t.stop());return;}stream=s;video.srcObject=s;await video.play();
  if(ticket!==token)return;
  $("view").hidden=false;calibration();loop(ticket);
- }catch(e){if(ticket===token){stopCamera();status("Camera error: "+e.message+". Try Chrome on localhost/HTTPS, allow permission, or manual mode.");}}
+ }catch(e){if(ticket===token){stopCamera();const msg="Camera error: "+e.message+". Try Chrome on localhost/HTTPS, allow permission, or manual mode.";status(msg);startBlocked(msg);}}
 }
 function loop(ticket){
  if(ticket!==token||!stream)return;
@@ -29,7 +44,7 @@ function loop(ticket){
 function frame(mt,t){
  if(!video.videoWidth||!video.videoHeight)return;
  const w=Math.min(640,video.videoWidth),h=Math.round(w*video.videoHeight/video.videoWidth);
- if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;center=null;marker=null;resetTrack();}
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;if(center||marker){if(test)finishTest(t);calibration();}else resetTrack();}
  if(lastFrame!==null&&mt>lastFrame){const f=1/(mt-lastFrame);fps=fps?fps*.8+f*.2:f;}lastFrame=mt;show("fps",fps,1);
  ctx.drawImage(video,0,0,w,h);
  if(!center||!marker)return drawOverlay(null);
@@ -56,13 +71,29 @@ function drawOverlay(hit){
 canvas.addEventListener("click",e=>{
  if(test||mode!=="camera"||!stream)return;
  const r=canvas.getBoundingClientRect(),x=Math.round((e.clientX-r.left)*canvas.width/r.width),y=Math.round((e.clientY-r.top)*canvas.height/r.height);
- if(!center){center={x,y};status("Tap the center of the colored marker while stopped.");return;}
+ if(!video.videoWidth||!video.videoHeight)return;if(!center){center={x,y};selectDot();return;}
  if(marker)return;
- const radius=Math.hypot(x-center.x,y-center.y);if(radius<15){status("Marker too close to hub. Choose a point farther out.");return;}
+ const radius=Math.hypot(x-center.x,y-center.y);if(radius<15){step("2 of 2 · Dot too close to the hub. Tap a dot farther out.","error");return;}
  ctx.drawImage(video,0,0,canvas.width,canvas.height);
- const p=ctx.getImageData(Math.min(canvas.width-1,Math.max(0,x)),Math.min(canvas.height-1,Math.max(0,y)),1,1).data;
- const hsv=M.hue(p[0],p[1],p[2]);if(hsv[1]<.45||hsv[2]<.23){status("Choose a bright saturated marker (red or another distinct color).");return;}
- target=hsv[0];marker={radius};resetTrack();status("Calibrated. Start turbine when safe.");
+ const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+ const sampled=M.sampleMarker(data,canvas.width,canvas.height,x,y);
+ if(!sampled){
+   step("2 of 2 · Dot color too faint. Tap the colored center again or use a brighter sticker.","error");
+   status("Marker color was not accepted. A distinct colored dot is required.");
+   return;
+ }
+ const hit=M.detect(data,canvas.width,canvas.height,center,radius,sampled,n("tolerance"));
+ const clickedAngle=Math.atan2(y-center.y,x-center.x);
+ if(!hit||Math.abs(M.angleDelta(clickedAngle,hit.angle))>.22){
+   step("2 of 2 · Cannot isolate this dot. Use a distinct marker, adjust hue tolerance, or tap again.","error");
+   status("The marker must stand out from the blade and background.");
+   return;
+ }
+ target=sampled;marker={radius};resetTrack();updateReselect();
+ $("swatch").style.backgroundColor="rgb("+sampled.rgb.join(",")+")";$("markerColor").hidden=false;
+ step("Calibration complete · Ready to start","ready");
+ status("Dot selected. Start the turbine when safe, then start the timed test.");
+ phase("Ready · calibration complete.");drawOverlay(hit);
 });
 function consume(s){
  if(!Number.isFinite(s.t))return;let cfg;
@@ -87,17 +118,22 @@ function consume(s){
  }
  }lastSample=s;
 }
-function lock(on){for(const id of configIDs)$(id).disabled=on;$("start").disabled=on;$("end").disabled=!on;$("stopCamera").disabled=on;}
+function lock(on){for(const id of configIDs)$(id).disabled=on;$("start").disabled=on;$("end").disabled=!on;$("stopCamera").disabled=on;updateReselect();}
 function startTest(){
- if(test)return;let cfg;try{cfg=settings();}catch(e){status(e.message);return;}
- if(mode!=="manual"&&(!stream||!marker)){status("Start camera and calibrate first, or choose manual mode.");return;}
- if(mode==="manual"&&(!Number.isFinite(n("manualRPM"))||!$("manualRPM").checkValidity())){status("Enter valid manual RPM.");return;}
+ if(test)return;
+ if(mode!=="manual"){
+   if(!stream){startBlocked("Start the camera or choose Manual RPM first.");return;}
+   if(!center){startBlocked("Step 1: Tap the hub center in the camera view.");return;}
+   if(!marker){startBlocked("Step 2: Tap the colored dot on a blade. The dashed ring confirms calibration.");return;}
+ }
+ let cfg;try{cfg=settings();}catch(e){startBlocked(e.message+" See Test setup below.");return;}
+ if(mode==="manual"&&(!Number.isFinite(n("manualRPM"))||!$("manualRPM").checkValidity())){startBlocked("Enter a valid manual RPM.");return;}
  const t=now();test={cfg,mode,start:t+cfg.warmup,finish:t+cfg.warmup+cfg.duration,energy:0,covered:0,rpmSeconds:0,peak:0,extrapolated:false};rows=[];lastSample=null;$("summary").textContent="";$("export").disabled=true;lock(true);renderTest(t);
 }
 let completed=null;
 function finishTest(t=now()){
  if(!test)return;const q=test;const elapsed=Math.max(0,Math.min(t,q.finish)-q.start);completed={...q,elapsed,rows:rows.slice()};test=null;lock(false);$("export").disabled=false;
- $("phase").textContent=elapsed>=q.cfg.duration-.01?"Test complete":"Test ended early";
+ phase(elapsed>=q.cfg.duration-.01?"Test complete":"Test ended early");
  $("summary").textContent=(q.covered<elapsed-.1?"Incomplete tracking: energy is for covered intervals only. ":"")+(q.extrapolated?"Generator model extrapolated beyond 2,000 RPM. ":"")+(q.mode==="manual"?"Manual simulation. ":"")+"No missing intervals were filled.";
  renderStats(completed,elapsed);
 }
@@ -106,7 +142,7 @@ function renderStats(q,elapsed){
 }
 function renderTest(t){
  if(!test)return;const q=test,elapsed=Math.max(0,Math.min(t,q.finish)-q.start);
- $("phase").textContent=t<q.start?"Warm-up: "+Math.ceil(q.start-t)+" s":"Capture: "+elapsed.toFixed(1)+" / "+q.cfg.duration+" s";
+ phase(t<q.start?"Warm-up: "+Math.ceil(q.start-t)+" s":"Capture: "+elapsed.toFixed(1)+" / "+q.cfg.duration+" s");
  $("progress").value=elapsed/q.cfg.duration;renderStats(q,elapsed);
  if(t>=q.finish)finishTest(t);
 }
@@ -120,11 +156,11 @@ function plot(duration){
 function exportCSV(){
  if(!completed)return;const q=completed, cfg=q.cfg;
  const keys=["t","valid","rpm","rawRPM","generatorRPM","voltage","current","power","energy","extrapolated"];
- const csv=["# KidWind Visual Tachometer v0.1.0","# mode="+q.mode+",ratio="+cfg.ratio+",load_ohm="+cfg.load+",k="+cfg.k+",internal_ohm="+cfg.resistance+",capture_s="+q.elapsed+",covered_s="+q.covered+",estimated_energy_j="+q.energy,
+ const csv=["# KidWind Visual Tachometer v0.1.1","# mode="+q.mode+",ratio="+cfg.ratio+",load_ohm="+cfg.load+",k="+cfg.k+",internal_ohm="+cfg.resistance+",capture_s="+q.elapsed+",covered_s="+q.covered+",estimated_energy_j="+q.energy,
  "elapsed_s,valid,display_rotor_rpm,raw_rotor_rpm,generator_rpm,loaded_v,current_a,power_w,energy_j,extrapolated",...q.rows.map(r=>keys.map(k=>typeof r[k]==="number"?r[k].toFixed(6):r[k]??"").join(","))].join("\n");
  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv"})),a=document.createElement("a");a.href=url;a.download="kidwind-tachometer-"+new Date().toISOString().replace(/[:.]/g,"-")+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-$("camera").onclick=startCamera;$("manual").onclick=()=>switchMode("manual");$("stopCamera").onclick=()=>switchMode("");$("recal").onclick=calibration;$("start").onclick=startTest;$("end").onclick=()=>finishTest();$("export").onclick=exportCSV;
+$("camera").onclick=startCamera;$("manual").onclick=()=>switchMode("manual");$("stopCamera").onclick=()=>switchMode("");$("recal").onclick=calibration;$("reselect").onclick=()=>{if(center&&!test)selectDot();};$("start").onclick=startTest;$("end").onclick=()=>finishTest();$("export").onclick=exportCSV;
 $("defaults").onclick=()=>{$("k").value=M.K;$("resistance").value=M.R;};
 $("k").value=M.K;$("resistance").value=M.R;
 setInterval(()=>{const t=now();if(mode==="manual"){const r=n("manualRPM");consume({t,rpm:r,signed:r,valid:Number.isFinite(r)&&$("manualRPM").checkValidity()});}else if(mode==="camera"&&t-lastValidAt>.5&&live){consume({t,valid:false});}if(test)renderTest(t);},100);

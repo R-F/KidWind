@@ -26,20 +26,44 @@ const Model = (function buildModel(){
     let h=max===r?(g-b)/d:max===g?2+(b-r)/d:4+(r-g)/d;
     return [(h*60+360)%360,d/max,max/255];
   }
+  // Sample a small patch, rather than trusting a single noisy camera pixel.
+  function sampleMarker(data,w,h,x,y){
+    const channels=[[],[],[]];
+    for(let j=Math.max(0,y-2);j<=Math.min(h-1,y+2);j++)
+      for(let i=Math.max(0,x-2);i<=Math.min(w-1,x+2);i++){
+        const at=(j*w+i)*4;
+        for(let k=0;k<3;k++)channels[k].push(data[at+k]);
+      }
+    if(!channels[0].length)return null;
+    const rgb=channels.map(a=>a.sort((a,b)=>a-b)[Math.floor(a.length/2)]);
+    const [hueValue,s,v]=hue(...rgb);
+    // Allow dark/less saturated ink, while rejecting nearly gray or black pixels.
+    if(s<.20||v<.12)return null;
+    return {hue:hueValue,s,v,rgb};
+  }
+  function matches(h,s,v,target,tolerance){
+    if(typeof target==="number")return s>=.45&&v>=.23&&Math.abs((h-target+540)%360-180)<=tolerance;
+    // Match the selected marker's brightness and saturation too. A dark red
+    // dot and tan cardboard often have similar hue, but different brightness.
+    const satWindow=Math.max(.12,Math.min(.24,target.s*.45));
+    const valueWindow=Math.max(.10,Math.min(.22,target.v*.35));
+    return s>=.14&&v>=.08&&Math.abs((h-target.hue+540)%360-180)<=tolerance
+      &&Math.abs(s-target.s)<=satWindow&&Math.abs(v-target.v)<=valueWindow;
+  }
   function detect(data,w,h,center,radius,target,tolerance=24){
     const stride=2,band=Math.max(6,radius*.24), x0=Math.max(0,Math.floor(center.x-radius-band)),x1=Math.min(w-1,Math.ceil(center.x+radius+band)),y0=Math.max(0,Math.floor(center.y-radius-band)),y1=Math.min(h-1,Math.ceil(center.y+radius+band));
     let n=0,sx=0,sy=0,rs=0;
     for(let y=y0;y<=y1;y+=stride)for(let x=x0;x<=x1;x+=stride){
       const dx=x-center.x,dy=y-center.y,dist=Math.hypot(dx,dy);
-      if(Math.abs(dist-radius)>band)continue;
+      if(dist===0||Math.abs(dist-radius)>band)continue;
       const i=(y*w+x)*4,[hh,s,v]=hue(data[i],data[i+1],data[i+2]);
-      if(s<.45||v<.23||Math.abs((hh-target+540)%360-180)>tolerance)continue;
+      if(!matches(hh,s,v,target,tolerance))continue;
       n++;sx+=dx/dist;sy+=dy/dist;rs+=dist;
     }
     if(n<3||Math.hypot(sx,sy)/n<.92)return null;
     const angle=Math.atan2(sy,sx),rr=rs/n;
     return {angle,x:center.x+rr*Math.cos(angle),y:center.y+rr*Math.sin(angle),pixels:n};
   }
-  return {R,K,electrical,angleDelta,speed,integrate,hue,detect};
+  return {R,K,electrical,angleDelta,speed,integrate,hue,sampleMarker,detect};
 })();
 if(typeof module==='object')module.exports=Model;

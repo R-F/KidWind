@@ -14,3 +14,14 @@ const pixels=new Uint8ClampedArray(100*100*4);for(let y=47;y<=53;y++)for(let x=7
 near(M.detect(pixels,100,100,{x:50,y:50},30,0).angle,0,.1);
 assert.equal(M.detect(new Uint8ClampedArray(40000),100,100,{x:50,y:50},30,0),null);
 console.log("12 model checks passed");
+// A lower-saturation, darker red dot on cardboard (old hue-only test rejected it).
+const scene=new Uint8ClampedArray(100*100*4);
+for(let i=0;i<scene.length;i+=4){scene[i]=186;scene[i+1]=141;scene[i+2]=101;scene[i+3]=255;}
+for(let y=46;y<=54;y++)for(let x=76;x<=84;x++){const i=(y*100+x)*4;scene[i]=145;scene[i+1]=95;scene[i+2]=96;}
+const target=M.sampleMarker(scene,100,100,80,50);
+assert.ok(target&&target.s<.45);
+near(M.detect(scene,100,100,{x:50,y:50},30,target).angle,0,.1);
+const gray=new Uint8ClampedArray(100*100*4).fill(100);
+assert.equal(M.sampleMarker(gray,100,100,50,50),null);
+assert.equal(M.detect(scene,100,100,{x:50,y:50},30,M.sampleMarker(scene,100,100,50,20)),null);
+console.log('4 adaptive-marker checks passed');
